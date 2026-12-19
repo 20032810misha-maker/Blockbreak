@@ -111,6 +111,7 @@ public class ClickCycle extends Module {
             case START_DELAY -> {
                 if (now >= deadlineNs) beginCycle();
             }
+            case NEXT_CYCLE -> beginCycle();
             case RIGHT_ACTION -> performRightAction();
             case WAIT_AFTER_RIGHT -> {
                 if (now >= deadlineNs) beginLeftOrFinish();
@@ -208,7 +209,7 @@ public class ClickCycle extends Module {
             stage = Stage.WAIT_AFTER_LEFT;
             deadlineNs = System.nanoTime() + afterLeftMs.get() * 1_000_000L;
         } else {
-            beginCycle();
+            stage = Stage.NEXT_CYCLE;
         }
     }
 }
