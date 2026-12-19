@@ -6,7 +6,7 @@ import meteordevelopment.meteorclient.settings.Setting;
 import meteordevelopment.meteorclient.settings.SettingGroup;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.orbit.EventHandler;
-import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.KeyMapping;
 
 public class ClickCycle extends Module {
     private final SettingGroup sg = settings.getDefaultGroup();
@@ -115,12 +115,12 @@ public class ClickCycle extends Module {
     }
 
     private void setRight(boolean pressed) {
-        KeyBinding.setKeyPressed(mc.options.useKey.getDefaultKey(), pressed);
+        mc.options.keyUse.setDown(pressed);
         rightHeld = pressed;
     }
 
     private void setLeft(boolean pressed) {
-        KeyBinding.setKeyPressed(mc.options.attackKey.getDefaultKey(), pressed);
+        mc.options.keyAttack.setDown(pressed);
         leftHeld = pressed;
     }
 
