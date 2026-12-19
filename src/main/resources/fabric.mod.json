@@ -3,7 +3,7 @@
   "id": "blockbreak",
   "version": "${version}",
   "name": "BlockBreak",
-  "description": "Cyclic right-click and timed left-click macro for Meteor Client.",
+  "description": "Configurable discrete mouse press cycles and optional holds for Meteor Client.",
   "authors": ["20032810misha-maker"],
   "contact": {
     "sources": "https://github.com/20032810misha-maker/Blockbreak"
