@@ -55,9 +55,8 @@ public class ClickCycle extends Module {
     @Override
     public void onActivate() {
         releaseButtons();
-        stage = startDelayMs.get() > 0 ? Stage.START_DELAY : Stage.RIGHT_DOWN;
-        if (stage == Stage.RIGHT_DOWN) pressRight();
-        else deadlineNs = System.nanoTime() + startDelayMs.get() * 1_000_000L;
+        stage = Stage.START_DELAY;
+        deadlineNs = System.nanoTime() + startDelayMs.get() * 1_000_000L;
     }
 
     @Override
