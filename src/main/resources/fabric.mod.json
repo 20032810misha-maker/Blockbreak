@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "blockbreak",
+  "version": "${version}",
+  "name": "BlockBreak",
+  "description": "Cyclic right-click and timed left-click macro for Meteor Client.",
+  "authors": ["20032810misha-maker"],
+  "contact": {
+    "sources": "https://github.com/20032810misha-maker/Blockbreak"
+  },
+  "environment": "client",
+  "entrypoints": {
+    "meteor": ["dev.blockbreak.BlockBreakAddon"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21",
+    "meteor-client": "*"
+  }
+}
