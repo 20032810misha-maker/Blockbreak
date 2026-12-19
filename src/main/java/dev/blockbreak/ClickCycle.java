@@ -6,7 +6,6 @@ import meteordevelopment.meteorclient.settings.Setting;
 import meteordevelopment.meteorclient.settings.SettingGroup;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.orbit.EventHandler;
-import net.minecraft.client.KeyMapping;
 
 public class ClickCycle extends Module {
     private final SettingGroup sg = settings.getDefaultGroup();
@@ -67,7 +66,7 @@ public class ClickCycle extends Module {
 
     @EventHandler
     private void onTick(TickEvent.Pre event) {
-        if (mc.player == null || mc.world == null || mc.currentScreen != null) {
+        if (mc.player == null || mc.level == null || mc.screen != null) {
             releaseButtons();
             return;
         }
