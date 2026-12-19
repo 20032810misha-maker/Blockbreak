@@ -69,7 +69,7 @@ public class ClickCycle extends Module {
         .defaultValue(500).min(0).max(10000).sliderMin(0).sliderMax(2000)
         .visible(initialDelayEnabled::get).build());
 
-    private enum Stage { START_DELAY, RIGHT_ACTION, WAIT_AFTER_RIGHT, LEFT_ACTION, WAIT_AFTER_LEFT }
+    private enum Stage { START_DELAY, NEXT_CYCLE, RIGHT_ACTION, WAIT_AFTER_RIGHT, LEFT_ACTION, WAIT_AFTER_LEFT }
     private Stage stage;
     private long deadlineNs;
     private long nextPulseNs;
