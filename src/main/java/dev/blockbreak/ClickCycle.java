@@ -10,10 +10,10 @@ import meteordevelopment.orbit.EventHandler;
 public class ClickCycle extends Module {
     private final SettingGroup sg = settings.getDefaultGroup();
 
-    private final Setting<Integer> rightPressMs = sg.add(new IntSetting.Builder()
-        .name("right-click-duration")
-        .description("How long the right mouse button stays pressed.")
-        .defaultValue(50).min(1).max(1000).sliderMin(10).sliderMax(250).build()
+    private final Setting<Integer> rightClickCount = sg.add(new IntSetting.Builder()
+        .name("right-click-count")
+        .description("Number of right clicks sent at the start of each cycle.")
+        .defaultValue(1).min(1).max(5).sliderMin(1).sliderMax(5).build()
     );
 
     private final Setting<Integer> afterRightMs = sg.add(new IntSetting.Builder()
@@ -40,10 +40,9 @@ public class ClickCycle extends Module {
         .defaultValue(0).min(0).max(10000).sliderMin(0).sliderMax(2000).build()
     );
 
-    private enum Stage { START_DELAY, RIGHT_DOWN, WAIT_AFTER_RIGHT, LEFT_DOWN, WAIT_AFTER_LEFT }
+    private enum Stage { START_DELAY, WAIT_AFTER_RIGHT, LEFT_DOWN, WAIT_AFTER_LEFT }
     private Stage stage;
     private long deadlineNs;
-    private boolean rightHeld;
     private boolean leftHeld;
 
     public ClickCycle() {
@@ -77,17 +76,11 @@ public class ClickCycle extends Module {
             case START_DELAY -> {
                 if (now >= deadlineNs) pressRight();
             }
-            case RIGHT_DOWN -> {
-                if (now >= deadlineNs) {
-                    setRight(false);
-                    stage = Stage.WAIT_AFTER_RIGHT;
-                    deadlineNs = now + afterRightMs.get() * 1_000_000L;
-                }
-            }
             case WAIT_AFTER_RIGHT -> {
                 if (now >= deadlineNs) pressLeft();
             }
             case LEFT_DOWN -> {
+                setLeft(true);
                 if (now >= deadlineNs) {
                     setLeft(false);
                     stage = Stage.WAIT_AFTER_LEFT;
@@ -101,20 +94,16 @@ public class ClickCycle extends Module {
     }
 
     private void pressRight() {
-        setRight(true);
-        stage = Stage.RIGHT_DOWN;
-        deadlineNs = System.nanoTime() + rightPressMs.get() * 1_000_000L;
+        var rightMouse = InputConstants.Type.MOUSE.getOrCreate(1);
+        for (int i = 0; i < rightClickCount.get(); i++) KeyMapping.click(rightMouse);
+        stage = Stage.WAIT_AFTER_RIGHT;
+        deadlineNs = System.nanoTime() + afterRightMs.get() * 1_000_000L;
     }
 
     private void pressLeft() {
         setLeft(true);
         stage = Stage.LEFT_DOWN;
         deadlineNs = System.nanoTime() + leftHoldMs.get() * 1_000_000L;
-    }
-
-    private void setRight(boolean pressed) {
-        mc.options.keyUse.setDown(pressed);
-        rightHeld = pressed;
     }
 
     private void setLeft(boolean pressed) {
@@ -124,10 +113,8 @@ public class ClickCycle extends Module {
 
     private void releaseButtons() {
         if (mc.options != null) {
-            if (rightHeld) setRight(false);
             if (leftHeld) setLeft(false);
         }
-        rightHeld = false;
         leftHeld = false;
     }
 }
