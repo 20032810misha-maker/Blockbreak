@@ -14,14 +14,14 @@ import java.util.function.Consumer;
 
 public final class NightshadeScreen extends Screen {
     private static final int PURPLE = 0xFFB45CFF;
+    private static final int PINK = 0xFFFF57C8;
     private static final int TEXT = 0xFFF4ECFF;
     private static final int MUTED = 0xFFB8A9C8;
     private static final int BORDER = 0x995D347B;
     private static final int PANEL_W = 1080;
     private static final int PANEL_H = 650;
+    private static final int SIDEBAR_W = 174;
 
-    // All UI drawing uses a 1080x650 design canvas. It is uniformly scaled
-    // to the available Minecraft GUI area, so GUI scale/resolution cannot crop it.
     private float uiScale = 1.0f;
     private float panelX;
     private float panelY;
@@ -30,6 +30,8 @@ public final class NightshadeScreen extends Screen {
     private boolean dragging;
     private boolean opacityDragging;
     private int selectedIndex = 0;
+    private String category = "ALL";
+    private String page = "MODULES";
 
     private record Module(String name, String description, String category, boolean available,
                           BooleanSupplier enabled, Consumer<Boolean> setter) {}
@@ -63,9 +65,11 @@ public final class NightshadeScreen extends Screen {
 
     @Override
     protected void init() {
-        float availableWidth = Math.max(1, width - 32);
-        float availableHeight = Math.max(1, height - 32);
-        uiScale = Math.min(1.0f, Math.min(availableWidth / PANEL_W, availableHeight / PANEL_H));
+        float availableWidth = Math.max(1, width - 16);
+        float availableHeight = Math.max(1, height - 16);
+        // Keep the client visibly windowed: never occupy more than 82% of the game viewport.
+        uiScale = Math.min(1.0f, Math.min((availableWidth * 0.82f) / PANEL_W,
+                                          (availableHeight * 0.82f) / PANEL_H));
         panelX = (width - PANEL_W * uiScale) / 2.0f;
         panelY = (height - PANEL_H * uiScale) / 2.0f;
     }
@@ -81,93 +85,147 @@ public final class NightshadeScreen extends Screen {
         g.pose().translate(panelX, panelY);
         g.pose().scale(uiScale, uiScale);
 
-        // Main floating window.
+        // Floating window and top bar.
         g.fill(0, 0, PANEL_W, PANEL_H, panel);
         outline(g, 0, 0, PANEL_W, PANEL_H, 0xFF8C3BD1);
-        g.fill(1, 1, PANEL_W - 1, 58, soft);
-        g.fill(1, 57, PANEL_W - 1, 60, PURPLE);
+        g.fill(1, 1, PANEL_W - 1, 62, soft);
+        g.fill(1, 61, PANEL_W - 1, 64, PURPLE);
+        g.drawString(font, "✦", 20, 22, PURPLE);
+        g.drawString(font, "NIGHTSHADE", 46, 14, TEXT);
+        g.drawString(font, "CLIENT  •  v0.1.0-alpha", 46, 33, MUTED);
+        g.drawString(font, "Minecraft 1.21.11  /  Fabric", 760, 24, MUTED);
+        g.drawString(font, "×", PANEL_W - 34, 21, TEXT);
 
-        g.drawString(font, "✦  NIGHTSHADE", 26, 19, TEXT);
-        g.drawString(font, "CLIENT  •  v0.1.0-alpha", 218, 22, MUTED);
-        g.drawString(font, "MINECRAFT 1.21.11  /  FABRIC", 730, 22, MUTED);
-        g.drawString(font, "×", PANEL_W - 34, 19, TEXT);
+        // Sidebar, visually close to the supplied concept.
+        g.fill(1, 64, SIDEBAR_W, PANEL_H - 1, soft);
+        g.fill(SIDEBAR_W, 64, SIDEBAR_W + 1, PANEL_H - 1, BORDER);
+        String[][] nav = {
+            {"MODULES", "Модулі"}, {"CONFIG", "Конфігурація"}, {"HUD", "HUD"},
+            {"THEMES", "Теми"}, {"PROFILES", "Профілі"}, {"SETTINGS", "Налаштування"},
+            {"ABOUT", "Про клієнт"}
+        };
+        for (int i = 0; i < nav.length; i++) {
+            int y = 112 + i * 54;
+            boolean active = page.equals(nav[i][0]);
+            if (active) {
+                g.fill(12, y - 8, SIDEBAR_W - 12, y + 30, 0x553F155E);
+                outline(g, 12, y - 8, SIDEBAR_W - 24, 38, PURPLE);
+            }
+            g.drawString(font, nav[i][1], 27, y + 3, active ? TEXT : MUTED);
+        }
+        g.drawString(font, "NIGHTSHADE", 22, PANEL_H - 58, PURPLE);
+        g.drawString(font, "Independent client", 22, PANEL_H - 38, MUTED);
 
-        // Left side: real module cards.
-        g.drawString(font, "MODULES", 28, 86, TEXT);
-        g.drawString(font, "Керування функціями клієнта", 28, 108, MUTED);
-        g.drawString(font, "УВІМКНЕНО: " + enabledCount() + " / " + availableCount(), 28, 132, PURPLE);
+        if (page.equals("MODULES")) {
+            renderModules(g, card);
+        } else if (page.equals("CONFIG") || page.equals("SETTINGS")) {
+            renderSettings(g, card);
+        } else {
+            g.drawString(font, pageTitle(page), 208, 104, TEXT);
+            g.drawString(font, "Цей розділ буде доступний у наступному оновленні.", 208, 142, MUTED);
+        }
 
+        g.fill(196, PANEL_H - 34, PANEL_W - 22, PANEL_H - 33, BORDER);
+        g.drawString(font, "FPS " + minecraft.getFps() + "   •   NIGHTSHADE", 198, PANEL_H - 22, MUTED);
+        g.drawString(font, "ESC  ЗАКРИТИ", PANEL_W - 132, PANEL_H - 22, MUTED);
+        g.pose().popMatrix();
+    }
+
+    private void renderModules(GuiGraphics g, int card) {
+        g.drawString(font, "Modules", 202, 84, TEXT);
+        g.drawString(font, "Управління функціями клієнта", 202, 104, MUTED);
+
+        String[] filters = {"ALL", "RENDER", "PLAYER", "MOVEMENT", "WORLD"};
+        int fx = 202;
+        for (String filter : filters) {
+            int w = filter.equals("MOVEMENT") ? 104 : 82;
+            boolean active = category.equals(filter);
+            g.fill(fx, 122, fx + w, 151, active ? 0xFF42165F : card);
+            outline(g, fx, 122, w, 29, active ? PURPLE : BORDER);
+            g.drawString(font, filter, fx + 10, 132, active ? TEXT : MUTED);
+            fx += w + 8;
+        }
+
+        List<Integer> visible = new ArrayList<>();
         for (int i = 0; i < modules.size(); i++) {
-            Module m = modules.get(i);
+            if (category.equals("ALL") || modules.get(i).category().equals(category)) visible.add(i);
+        }
+        int cardY = 168;
+        for (int i = 0; i < visible.size(); i++) {
+            int index = visible.get(i);
+            Module m = modules.get(index);
             int col = i % 2;
             int row = i / 2;
-            int cx = 28 + col * 238;
-            int cy = 158 + row * 102;
-            boolean selected = selectedIndex == i;
-            int edge = selected ? PURPLE : BORDER;
-
-            g.fill(cx, cy, cx + 224, cy + 88, card);
-            outline(g, cx, cy, 224, 88, edge);
-            g.drawString(font, iconFor(m.name()) + "  " + m.name(), cx + 14, cy + 15, TEXT);
-            g.drawString(font, m.category(), cx + 14, cy + 34, MUTED);
-            drawWrapped(g, m.description(), cx + 14, cy + 53, 192, MUTED);
-
-            if (m.available()) drawToggle(g, cx + 183, cy + 12, m.enabled().getAsBoolean());
-            else g.drawString(font, "SOON", cx + 170, cy + 16, MUTED);
+            int cx = 202 + col * 246;
+            int cy = cardY + row * 100;
+            boolean selected = selectedIndex == index;
+            g.fill(cx, cy, cx + 232, cy + 86, card);
+            outline(g, cx, cy, 232, 86, selected ? PURPLE : BORDER);
+            g.drawString(font, iconFor(m.name()) + "  " + m.name(), cx + 14, cy + 14, TEXT);
+            g.drawString(font, m.category(), cx + 14, cy + 33, MUTED);
+            drawWrapped(g, m.description(), cx + 14, cy + 52, 195, MUTED);
+            if (m.available()) drawToggle(g, cx + 190, cy + 12, m.enabled().getAsBoolean());
+            else g.drawString(font, "SOON", cx + 181, cy + 16, MUTED);
         }
 
-        // Right side: details for the currently selected module.
         Module selected = modules.get(selectedIndex);
-        int sx = 520, sy = 86, sw = 532, sh = 500;
+        int sx = 710, sy = 86, sw = 342, sh = 492;
         g.fill(sx, sy, sx + sw, sy + sh, card);
         outline(g, sx, sy, sw, sh, BORDER);
-
-        g.drawString(font, "MODULE DETAILS", sx + 22, sy + 22, PURPLE);
-        g.drawString(font, iconFor(selected.name()) + "  " + selected.name(), sx + 22, sy + 58, TEXT);
-        g.drawString(font, selected.category(), sx + 22, sy + 82, MUTED);
-        drawWrapped(g, selected.description(), sx + 22, sy + 116, sw - 44, MUTED);
-        g.fill(sx + 22, sy + 164, sx + sw - 22, sy + 165, BORDER);
-
-        g.drawString(font, "СТАН МОДУЛЯ", sx + 22, sy + 190, PURPLE);
+        g.drawString(font, "MODULE DETAILS", sx + 20, sy + 22, PURPLE);
+        g.drawString(font, iconFor(selected.name()) + "  " + selected.name(), sx + 20, sy + 58, TEXT);
+        g.drawString(font, selected.category(), sx + 20, sy + 82, MUTED);
+        drawWrapped(g, selected.description(), sx + 20, sy + 112, sw - 40, MUTED);
+        g.fill(sx + 20, sy + 160, sx + sw - 20, sy + 161, BORDER);
+        g.drawString(font, "СТАН МОДУЛЯ", sx + 20, sy + 188, PURPLE);
         if (selected.available()) {
             g.drawString(font, selected.enabled().getAsBoolean() ? "УВІМКНЕНО" : "ВИМКНЕНО",
-                sx + 22, sy + 222, selected.enabled().getAsBoolean() ? PURPLE : MUTED);
-            g.drawString(font, "Натисни перемикач на картці, щоб змінити стан.", sx + 22, sy + 252, MUTED);
+                sx + 20, sy + 220, selected.enabled().getAsBoolean() ? PURPLE : MUTED);
         } else {
-            g.drawString(font, "ЩЕ В РОЗРОБЦІ", sx + 22, sy + 222, MUTED);
-            g.drawString(font, "Цей модуль поки не активний. Перемикач недоступний.", sx + 22, sy + 252, MUTED);
+            g.drawString(font, "ЩЕ В РОЗРОБЦІ", sx + 20, sy + 220, MUTED);
         }
+        g.fill(sx + 20, sy + 256, sx + sw - 20, sy + 257, BORDER);
+        g.drawString(font, "ШВИДКІ НАЛАШТУВАННЯ", sx + 20, sy + 284, PURPLE);
+        g.drawString(font, "Прозорість вікна", sx + 20, sy + 320, TEXT);
+        g.drawString(font, NightshadeConfig.opacity * 100 / 255 + "%", sx + sw - 52, sy + 320, TEXT);
+        drawOpacitySlider(g, sx + 20, sy + 354, sw - 40);
+        g.drawString(font, "Перетягни верхню панель для", sx + 20, sy + 404, MUTED);
+        g.drawString(font, "переміщення вікна.", sx + 20, sy + 422, MUTED);
+        g.drawString(font, "Right Shift  •  відкрити / закрити", sx + 20, sy + 458, MUTED);
+    }
 
-        g.fill(sx + 22, sy + 292, sx + sw - 22, sy + 293, BORDER);
-        g.drawString(font, "ІНТЕРФЕЙС", sx + 22, sy + 320, PURPLE);
-        g.drawString(font, "Прозорість вікна", sx + 22, sy + 356, TEXT);
-        g.drawString(font, NightshadeConfig.opacity * 100 / 255 + "%", sx + sw - 62, sy + 356, TEXT);
+    private void renderSettings(GuiGraphics g, int card) {
+        g.drawString(font, "Налаштування інтерфейсу", 202, 88, TEXT);
+        g.drawString(font, "Віконний режим та вигляд Nightshade", 202, 110, MUTED);
+        g.fill(202, 142, 1052, 390, card);
+        outline(g, 202, 142, 850, 248, BORDER);
+        g.drawString(font, "ПРОЗОРІСТЬ ВІКНА", 226, 176, PURPLE);
+        g.drawString(font, NightshadeConfig.opacity * 100 / 255 + "%", 980, 176, TEXT);
+        drawOpacitySlider(g, 226, 220, 800);
+        g.drawString(font, "Right Shift — відкрити або закрити меню", 226, 278, TEXT);
+        g.drawString(font, "Escape — закрити меню", 226, 306, MUTED);
+        g.drawString(font, "Вікно займає не більше 82% ігрового екрана.", 226, 350, MUTED);
+    }
 
-        int trackX = sx + 22, trackY = sy + 388, trackW = sw - 44;
-        g.fill(trackX, trackY, trackX + trackW, trackY + 6, 0xFF3A2A49);
-        int knob = trackX + (NightshadeConfig.opacity - 80) * trackW / 175;
-        g.fill(trackX, trackY, knob, trackY + 6, PURPLE);
-        g.fill(knob - 5, trackY - 4, knob + 5, trackY + 10, TEXT);
-        g.drawString(font, "Right Shift  •  відкрити / закрити", sx + 22, sy + 432, MUTED);
-        g.drawString(font, "Перетягни верхню панель, щоб перемістити вікно.", sx + 22, sy + 458, MUTED);
+    private void drawOpacitySlider(GuiGraphics g, int x, int y, int width) {
+        g.fill(x, y, x + width, y + 6, 0xFF3A2A49);
+        int knob = x + (NightshadeConfig.opacity - 80) * width / 175;
+        g.fill(x, y, knob, y + 6, PURPLE);
+        g.fill(knob - 5, y - 4, knob + 5, y + 10, TEXT);
+    }
 
-        // Footer.
-        g.fill(28, 604, PANEL_W - 28, 605, BORDER);
-        g.drawString(font, "FPS " + minecraft.getFps() + "   •   NIGHTSHADE", 28, 620, MUTED);
-        g.drawString(font, "ESC  ЗАКРИТИ", PANEL_W - 132, 620, MUTED);
-
-        g.pose().popMatrix();
+    private String pageTitle(String value) {
+        return switch (value) {
+            case "HUD" -> "HUD";
+            case "THEMES" -> "Теми";
+            case "PROFILES" -> "Профілі";
+            default -> "Про Nightshade";
+        };
     }
 
     private int enabledCount() {
         int count = 0;
         for (Module module : modules) if (module.available() && module.enabled().getAsBoolean()) count++;
-        return count;
-    }
-
-    private int availableCount() {
-        int count = 0;
-        for (Module module : modules) if (module.available()) count++;
         return count;
     }
 
@@ -180,9 +238,7 @@ public final class NightshadeScreen extends Screen {
                 g.drawString(font, line.toString(), x, yy, color);
                 line = new StringBuilder(word);
                 yy += 13;
-            } else {
-                line = new StringBuilder(candidate);
-            }
+            } else line = new StringBuilder(candidate);
         }
         if (!line.isEmpty()) g.drawString(font, line.toString(), x, yy, color);
     }
@@ -219,60 +275,87 @@ public final class NightshadeScreen extends Screen {
         double my = (click.y() - panelY) / uiScale;
         if (click.button() != GLFW.GLFW_MOUSE_BUTTON_1) return super.mouseClicked(click, doubled);
 
-        if (inside(mx, my, PANEL_W - 48, 0, 48, 60)) {
+        if (inside(mx, my, PANEL_W - 48, 0, 48, 64)) {
             onClose();
             return true;
         }
-
-        if (inside(mx, my, 0, 0, PANEL_W, 60)) {
+        if (inside(mx, my, 0, 0, PANEL_W, 64)) {
             dragging = true;
             dragOffsetX = (int) (click.x() - panelX);
             dragOffsetY = (int) (click.y() - panelY);
             return true;
         }
 
-        if (inside(mx, my, 542, 460, 488, 32)) {
-            opacityDragging = true;
-            updateOpacity(mx, 542, 488);
-            NightshadeConfig.save();
-            return true;
-        }
-
-        for (int i = 0; i < modules.size(); i++) {
-            int cx = 28 + (i % 2) * 238;
-            int cy = 158 + (i / 2) * 102;
-            if (!inside(mx, my, cx, cy, 224, 88)) continue;
-
-            selectedIndex = i;
-            Module module = modules.get(i);
-            if (module.available() && inside(mx, my, cx + 178, cy + 7, 42, 26)) {
-                module.setter().accept(!module.enabled().getAsBoolean());
-                NightshadeConfig.save();
+        String[] pages = {"MODULES", "CONFIG", "HUD", "THEMES", "PROFILES", "SETTINGS", "ABOUT"};
+        for (int i = 0; i < pages.length; i++) {
+            int y = 112 + i * 54;
+            if (inside(mx, my, 12, y - 8, SIDEBAR_W - 24, 38)) {
+                page = pages[i];
+                return true;
             }
-            return true;
         }
 
+        if (page.equals("MODULES")) {
+            String[] filters = {"ALL", "RENDER", "PLAYER", "MOVEMENT", "WORLD"};
+            int fx = 202;
+            for (String filter : filters) {
+                int w = filter.equals("MOVEMENT") ? 104 : 82;
+                if (inside(mx, my, fx, 122, w, 29)) {
+                    category = filter;
+                    return true;
+                }
+                fx += w + 8;
+            }
+            List<Integer> visible = new ArrayList<>();
+            for (int i = 0; i < modules.size(); i++) {
+                if (category.equals("ALL") || modules.get(i).category().equals(category)) visible.add(i);
+            }
+            for (int i = 0; i < visible.size(); i++) {
+                int index = visible.get(i);
+                int cx = 202 + (i % 2) * 246;
+                int cy = 168 + (i / 2) * 100;
+                if (!inside(mx, my, cx, cy, 232, 86)) continue;
+                selectedIndex = index;
+                Module module = modules.get(index);
+                if (module.available() && inside(mx, my, cx + 184, cy + 6, 44, 28)) {
+                    module.setter().accept(!module.enabled().getAsBoolean());
+                    NightshadeConfig.save();
+                }
+                return true;
+            }
+            if (inside(mx, my, 730, 420, 302, 32)) {
+                opacityDragging = true;
+                updateOpacity(mx, 730, 302);
+                NightshadeConfig.save();
+                return true;
+            }
+        } else if (page.equals("CONFIG") || page.equals("SETTINGS")) {
+            if (inside(mx, my, 220, 202, 812, 36)) {
+                opacityDragging = true;
+                updateOpacity(mx, 226, 800);
+                NightshadeConfig.save();
+                return true;
+            }
+        }
         return super.mouseClicked(click, doubled);
     }
 
     @Override
     public boolean mouseDragged(MouseButtonEvent click, double offsetX, double offsetY) {
         if (click.button() != GLFW.GLFW_MOUSE_BUTTON_1) return super.mouseDragged(click, offsetX, offsetY);
-
         if (dragging) {
             panelX = (float) click.x() - dragOffsetX;
             panelY = (float) click.y() - dragOffsetY;
             clampPosition();
             return true;
         }
-
         if (opacityDragging) {
             double mx = (click.x() - panelX) / uiScale;
-            updateOpacity(mx, 542, 488);
+            if (page.equals("CONFIG") || page.equals("SETTINGS")) updateOpacity(mx, 226, 800);
+            else updateOpacity(mx, 730, 302);
             NightshadeConfig.save();
             return true;
         }
-
         return super.mouseDragged(click, offsetX, offsetY);
     }
 
