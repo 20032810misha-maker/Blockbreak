@@ -1,12 +1,17 @@
 package dev.nightshade.client;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
@@ -21,6 +26,17 @@ import java.util.List;
 
 public final class WorldOverlay {
     private static final int MAX_BLOCK_MARKERS = 180;
+    private static final RenderPipeline THROUGH_WALLS_PIPELINE = RenderPipelines.register(
+        RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
+            .withLocation(Identifier.fromNamespaceAndPath("nightshade", "pipeline/esp_lines"))
+            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+            .withDepthWrite(false)
+            .build()
+    );
+    private static final RenderType THROUGH_WALLS_LINES = RenderType.create(
+        "nightshade_esp_lines",
+        RenderSetup.builder(THROUGH_WALLS_PIPELINE).createRenderSetup()
+    );
     private static final List<BlockPos> BLOCK_MARKERS = new ArrayList<>();
     private static int scanCooldown;
 
@@ -85,7 +101,7 @@ public final class WorldOverlay {
 
         Vec3 camera = client.gameRenderer.getMainCamera().position();
         PoseStack.Pose pose = context.matrices().last();
-        VertexConsumer vertices = context.consumers().getBuffer(RenderTypes.lines());
+        VertexConsumer vertices = context.consumers().getBuffer(THROUGH_WALLS_LINES);
         double maxDistance = NightshadeConfig.espRange * (double) NightshadeConfig.espRange;
 
         if (showPlayers || showMobs || showTracers) {
