@@ -1,20 +1,21 @@
-# Nightshade Client
+# Nightshade Client 0.2.0
 
 Independent modular Minecraft Fabric client for **1.21.11**.
 
-## Foundation in this milestone
-- Client entrypoint and Right Shift GUI keybind.
-- Dark category-based click GUI.
-- Module registry with enable/disable lifecycle hooks.
-- Initial module entries: ESP, Tracers, Freecam, Mouse Tweaks.
+## Implemented
+- Dark category-based Click GUI, opened with Right Shift.
+- Module registry with enable/disable lifecycle.
+- ESP: 3D player bounding-box outlines.
+- Tracers: camera-to-player lines.
+- 128-block render range; self excluded.
+- Freecam and Mouse Tweaks are still UI-only placeholders.
 
 ## Build
-Requires JDK 21 and Gradle 8.14.3 or compatible. From this directory run `gradle build` (Windows PowerShell or terminal). Output: `build/libs/nightshade-client-0.1.0.jar`. A GitHub Actions workflow also attempts the build on pushes to the development branch and uploads the JAR as an artifact if successful.
+JDK 21, Gradle 8.14+ and Fabric Loader 0.18.1. Run `gradle build` in this directory. Output: `build/libs/nightshade-client-0.2.0.jar`.
 
-## Status
-The GUI and registry are implemented. The four modules are currently registered toggles only. Their actual world rendering, camera detachment and inventory input behavior still require dedicated implementations and in-game testing; this first milestone is not a feature-complete release. The build has not yet been confirmed green.
+## Controls
+- Right Shift: open/close Click GUI.
+- Click a category to switch lists.
+- Click a module row to toggle it.
 
-## Extending
-Subclass `Module`, implement `onEnable()` / `onDisable()`, then register the instance in `ModuleManager`.
-
-This is an independent implementation and does not include Meteor source code or branding.
+This is an independent implementation. It does not include Meteor source code or branding.
