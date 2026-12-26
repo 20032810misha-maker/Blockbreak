@@ -40,14 +40,14 @@ public final class NightshadeScreen extends Screen {
 
     public NightshadeScreen() {
         super(Component.literal("Nightshade Client"));
-        modules.add(module("ESP", "Показує рамки гравців крізь блоки та перешкоди", "RENDER", true,
+        modules.add(module("ESP", "Показує рамки гравців та мобів у світі", "RENDER", true,
             () -> NightshadeConfig.esp, v -> NightshadeConfig.esp = v));
         modules.add(module("Tracers", "Малює лінії від камери до інших гравців", "RENDER", true,
             () -> NightshadeConfig.tracers, v -> NightshadeConfig.tracers = v));
         modules.add(module("Freecam", "Від'єднує камеру від персонажа", "MOVEMENT", false,
             () -> NightshadeConfig.freecam, v -> NightshadeConfig.freecam = v));
-        modules.add(module("X-Ray", "Відображає вибрані руди крізь блоки", "WORLD", false,
-            () -> NightshadeConfig.xray, v -> NightshadeConfig.xray = v));
+        modules.add(module("Block ESP", "Підсвічує вибрані руди в завантаженій зоні", "WORLD", true,
+            () -> NightshadeConfig.espBlocks, v -> { NightshadeConfig.espBlocks = v; NightshadeConfig.xray = v; }));
         modules.add(module("Flight", "Керування польотом у світі", "MOVEMENT", false,
             () -> NightshadeConfig.flight, v -> NightshadeConfig.flight = v));
         modules.add(module("Speed", "Налаштування швидкості пересування", "MOVEMENT", false,
@@ -185,13 +185,41 @@ public final class NightshadeScreen extends Screen {
             g.drawString(font, "ЩЕ В РОЗРОБЦІ", sx + 20, sy + 220, MUTED);
         }
         g.fill(sx + 20, sy + 256, sx + sw - 20, sy + 257, BORDER);
-        g.drawString(font, "ШВИДКІ НАЛАШТУВАННЯ", sx + 20, sy + 284, PURPLE);
-        g.drawString(font, "Прозорість вікна", sx + 20, sy + 320, TEXT);
-        g.drawString(font, NightshadeConfig.opacity * 100 / 255 + "%", sx + sw - 52, sy + 320, TEXT);
-        drawOpacitySlider(g, sx + 20, sy + 354, sw - 40);
-        g.drawString(font, "Перетягни верхню панель для", sx + 20, sy + 404, MUTED);
-        g.drawString(font, "переміщення вікна.", sx + 20, sy + 422, MUTED);
-        g.drawString(font, "Right Shift  •  відкрити / закрити", sx + 20, sy + 458, MUTED);
+        if (selected.name().equals("ESP") || selected.name().equals("Block ESP") || selected.name().equals("Tracers")) {
+            g.drawString(font, "ESP TARGETS", sx + 20, sy + 278, PURPLE);
+            g.drawString(font, "Гравці", sx + 20, sy + 300, TEXT);
+            drawToggle(g, sx + 286, sy + 296, NightshadeConfig.espPlayers);
+            g.drawString(font, "Моби", sx + 20, sy + 324, TEXT);
+            drawToggle(g, sx + 286, sy + 320, NightshadeConfig.espMobs);
+            g.drawString(font, "Руди / блоки", sx + 20, sy + 348, TEXT);
+            drawToggle(g, sx + 286, sy + 344, NightshadeConfig.espBlocks);
+            g.drawString(font, "ВИБІР БЛОКІВ", sx + 20, sy + 376, PURPLE);
+            String[] oreNames = {"Diamond", "Debris", "Emerald", "Gold", "Iron", "Coal", "Lapis", "Redstone"};
+            boolean[] oreEnabled = {NightshadeConfig.oreDiamond, NightshadeConfig.oreAncientDebris,
+                NightshadeConfig.oreEmerald, NightshadeConfig.oreGold, NightshadeConfig.oreIron,
+                NightshadeConfig.oreCoal, NightshadeConfig.oreLapis, NightshadeConfig.oreRedstone};
+            for (int i = 0; i < oreNames.length; i++) {
+                int ox = sx + 20 + (i % 2) * 150;
+                int oy = sy + 396 + (i / 2) * 19;
+                g.fill(ox, oy + 2, ox + 10, oy + 12, oreEnabled[i] ? PURPLE : 0xFF51465D);
+                g.drawString(font, oreNames[i], ox + 16, oy + 2, TEXT);
+            }
+            g.drawString(font, "КОЛІР ПІДСВІТКИ", sx + 20, sy + 470, PURPLE);
+            g.fill(sx + 20, sy + 484, sx + 58, sy + 501, NightshadeConfig.playerEspColor);
+            g.fill(sx + 72, sy + 484, sx + 110, sy + 501, NightshadeConfig.mobEspColor);
+            g.fill(sx + 124, sy + 484, sx + 162, sy + 501, NightshadeConfig.blockEspColor);
+            g.drawString(font, "Гравці", sx + 20, sy + 507, MUTED);
+            g.drawString(font, "Моби", sx + 72, sy + 507, MUTED);
+            g.drawString(font, "Блоки", sx + 124, sy + 507, MUTED);
+        } else {
+            g.drawString(font, "ШВИДКІ НАЛАШТУВАННЯ", sx + 20, sy + 284, PURPLE);
+            g.drawString(font, "Прозорість вікна", sx + 20, sy + 320, TEXT);
+            g.drawString(font, NightshadeConfig.opacity * 100 / 255 + "%", sx + sw - 52, sy + 320, TEXT);
+            drawOpacitySlider(g, sx + 20, sy + 354, sw - 40);
+            g.drawString(font, "Перетягни верхню панель для", sx + 20, sy + 404, MUTED);
+            g.drawString(font, "переміщення вікна.", sx + 20, sy + 422, MUTED);
+            g.drawString(font, "Right Shift  •  відкрити / закрити", sx + 20, sy + 458, MUTED);
+        }
     }
 
     private void renderSettings(GuiGraphics g, int card) {
@@ -329,6 +357,27 @@ public final class NightshadeScreen extends Screen {
                 }
                 return true;
             }
+            if (selectedIndex >= 0 && selectedIndex < modules.size()
+                && (modules.get(selectedIndex).name().equals("ESP") || modules.get(selectedIndex).name().equals("Block ESP") || modules.get(selectedIndex).name().equals("Tracers"))) {
+                int sx = 710, sy = 86;
+                if (inside(mx, my, sx + 270, sy + 292, 48, 22)) NightshadeConfig.espPlayers = !NightshadeConfig.espPlayers;
+                else if (inside(mx, my, sx + 270, sy + 316, 48, 22)) NightshadeConfig.espMobs = !NightshadeConfig.espMobs;
+                else if (inside(mx, my, sx + 270, sy + 340, 48, 22)) NightshadeConfig.espBlocks = !NightshadeConfig.espBlocks;
+                else if (inside(mx, my, sx + 16, sy + 396, 140, 18)) NightshadeConfig.oreDiamond = !NightshadeConfig.oreDiamond;
+                else if (inside(mx, my, sx + 166, sy + 396, 140, 18)) NightshadeConfig.oreAncientDebris = !NightshadeConfig.oreAncientDebris;
+                else if (inside(mx, my, sx + 16, sy + 415, 140, 18)) NightshadeConfig.oreEmerald = !NightshadeConfig.oreEmerald;
+                else if (inside(mx, my, sx + 166, sy + 415, 140, 18)) NightshadeConfig.oreGold = !NightshadeConfig.oreGold;
+                else if (inside(mx, my, sx + 16, sy + 434, 140, 18)) NightshadeConfig.oreIron = !NightshadeConfig.oreIron;
+                else if (inside(mx, my, sx + 166, sy + 434, 140, 18)) NightshadeConfig.oreCoal = !NightshadeConfig.oreCoal;
+                else if (inside(mx, my, sx + 16, sy + 453, 140, 18)) NightshadeConfig.oreLapis = !NightshadeConfig.oreLapis;
+                else if (inside(mx, my, sx + 166, sy + 453, 140, 18)) NightshadeConfig.oreRedstone = !NightshadeConfig.oreRedstone;
+                else if (inside(mx, my, sx + 16, sy + 484, 44, 22)) NightshadeConfig.playerEspColor = nextColor(NightshadeConfig.playerEspColor);
+                else if (inside(mx, my, sx + 68, sy + 484, 44, 22)) NightshadeConfig.mobEspColor = nextColor(NightshadeConfig.mobEspColor);
+                else if (inside(mx, my, sx + 120, sy + 484, 44, 22)) NightshadeConfig.blockEspColor = nextColor(NightshadeConfig.blockEspColor);
+                else return false;
+                NightshadeConfig.save();
+                return true;
+            }
             if (inside(mx, my, 730, 420, 302, 32)) {
                 opacityDragging = true;
                 updateOpacity(mx, 730, 302);
@@ -370,6 +419,12 @@ public final class NightshadeScreen extends Screen {
         dragging = false;
         opacityDragging = false;
         return super.mouseReleased(click);
+    }
+
+    private int nextColor(int current) {
+        int[] palette = {0xFFB15CFF, 0xFFFF57C8, 0xFF55D6FF, 0xFF63E6A5, 0xFFFFC857, 0xFFFF6B6B, 0xFFFFFFFF};
+        for (int i = 0; i < palette.length; i++) if (palette[i] == current) return palette[(i + 1) % palette.length];
+        return palette[0];
     }
 
     private void updateOpacity(double mouseX, int trackX, int trackW) {
