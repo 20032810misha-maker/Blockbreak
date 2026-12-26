@@ -47,9 +47,16 @@ public final class PlayerAutomation {
             && client.hitResult instanceof BlockHitResult hit) {
             BlockState state = client.level.getBlockState(hit.getBlockPos());
             int toolSlot = findBestTool(inventory, state);
-            if (toolSlot >= 0 && toolSlot != inventory.getSelectedSlot()) {
-                beginOverride(inventory, Override.TOOL, toolSlot);
-                return;
+            if (toolSlot >= 0) {
+                if (activeOverride == Override.TOOL) {
+                    // Keep the selected tool active for the entire mining hold.
+                    if (inventory.getSelectedSlot() == activeSlot) return;
+                    endOverride(inventory);
+                }
+                if (activeOverride == Override.NONE && toolSlot != inventory.getSelectedSlot()) {
+                    beginOverride(inventory, Override.TOOL, toolSlot);
+                    return;
+                }
             }
         }
 
