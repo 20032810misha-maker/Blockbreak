@@ -23,23 +23,23 @@ public final class NightshadeScreen extends Screen {
     private boolean dragging;
     private boolean opacityDragging;
 
-    private record Module(String name, String description, String category, int icon, java.util.function.BooleanSupplier enabled, java.util.function.Consumer<Boolean> setter) {}
+    private record Module(String name, String description, String category, int icon, boolean available, java.util.function.BooleanSupplier enabled, java.util.function.Consumer<Boolean> setter) {}
     private final List<Module> modules = new ArrayList<>();
 
     public NightshadeScreen() {
         super(Component.literal("Nightshade Client"));
-        modules.add(module("ESP", "Показує гравців, мобів та об'єкти крізь стіни", "Render", 0x25, () -> NightshadeConfig.esp, v -> NightshadeConfig.esp = v));
-        modules.add(module("Tracers", "Лінії до гравців та сутностей", "Render", 0x2F, () -> NightshadeConfig.tracers, v -> NightshadeConfig.tracers = v));
-        modules.add(module("Freecam", "Вільна камера без обмежень", "Movement", 0x25, () -> NightshadeConfig.freecam, v -> NightshadeConfig.freecam = v));
-        modules.add(module("X-Ray", "Показує руди та корисні блоки", "World", 0x25, () -> NightshadeConfig.xray, v -> NightshadeConfig.xray = v));
-        modules.add(module("Flight", "Політ у режимі виживання", "Movement", 0x27, () -> NightshadeConfig.flight, v -> NightshadeConfig.flight = v));
-        modules.add(module("Speed", "Збільшення швидкості пересування", "Movement", 0x26, () -> NightshadeConfig.speed, v -> NightshadeConfig.speed = v));
-        modules.add(module("AutoEat", "Автоматично їсть їжу", "Player", 0x26, () -> NightshadeConfig.autoEat, v -> NightshadeConfig.autoEat = v));
-        modules.add(module("AutoTool", "Автоматично обирає інструмент", "Player", 0x26, () -> NightshadeConfig.autoTool, v -> NightshadeConfig.autoTool = v));
+        modules.add(module("ESP", "Показує гравців, мобів та об'єкти крізь стіни", "Render", 0x25, true, () -> NightshadeConfig.esp, v -> NightshadeConfig.esp = v));
+        modules.add(module("Tracers", "Лінії до гравців та сутностей", "Render", 0x2F, true, () -> NightshadeConfig.tracers, v -> NightshadeConfig.tracers = v));
+        modules.add(module("Freecam", "Вільна камера без обмежень", "Movement", 0x25, false, () -> NightshadeConfig.freecam, v -> NightshadeConfig.freecam = v));
+        modules.add(module("X-Ray", "Показує руди та корисні блоки", "World", 0x25, false, () -> NightshadeConfig.xray, v -> NightshadeConfig.xray = v));
+        modules.add(module("Flight", "Політ у режимі виживання", "Movement", 0x27, false, () -> NightshadeConfig.flight, v -> NightshadeConfig.flight = v));
+        modules.add(module("Speed", "Збільшення швидкості пересування", "Movement", 0x26, false, () -> NightshadeConfig.speed, v -> NightshadeConfig.speed = v));
+        modules.add(module("AutoEat", "Автоматично їсть їжу", "Player", 0x26, true, () -> NightshadeConfig.autoEat, v -> NightshadeConfig.autoEat = v));
+        modules.add(module("AutoTool", "Автоматично обирає інструмент", "Player", 0x26, true, () -> NightshadeConfig.autoTool, v -> NightshadeConfig.autoTool = v));
     }
 
-    private Module module(String name, String desc, String category, int icon, java.util.function.BooleanSupplier getter, java.util.function.Consumer<Boolean> setter) {
-        return new Module(name, desc, category, icon, getter, setter);
+    private Module module(String name, String desc, String category, int icon, boolean available, java.util.function.BooleanSupplier getter, java.util.function.Consumer<Boolean> setter) {
+        return new Module(name, desc, category, icon, available, getter, setter);
     }
 
     @Override
@@ -95,7 +95,8 @@ public final class NightshadeScreen extends Screen {
             outline(g, cx, cy, 224, 88, m.enabled().getAsBoolean() ? PURPLE : BORDER);
             g.drawString(font, iconFor(m.name()) + "  " + m.name(), cx + 14, cy + 15, TEXT);
             drawWrapped(g, m.description(), cx + 14, cy + 38, 188, MUTED);
-            drawToggle(g, cx + 183, cy + 13, m.enabled().getAsBoolean(), alpha);
+            if (m.available()) drawToggle(g, cx + 183, cy + 13, m.enabled().getAsBoolean(), alpha);
+            else g.drawString(font, "SOON", cx + 176, cy + 16, MUTED);
         }
 
         // Selected module settings panel.
@@ -192,7 +193,7 @@ public final class NightshadeScreen extends Screen {
         for (int i = 0; i < modules.size(); i++) {
             int cx = x + 218 + (i % 2) * 238;
             int cy = y + 132 + (i / 2) * 102;
-            if (button == GLFW.GLFW_MOUSE_BUTTON_1 && inside(mouseX, mouseY, cx, cy, 224, 88)) {
+            if (button == GLFW.GLFW_MOUSE_BUTTON_1 && inside(mouseX, mouseY, cx, cy, 224, 88) && modules.get(i).available()) {
                 Module m = modules.get(i);
                 m.setter().accept(!m.enabled().getAsBoolean());
                 NightshadeConfig.save();
