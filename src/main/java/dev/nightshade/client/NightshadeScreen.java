@@ -123,7 +123,6 @@ public final class NightshadeScreen extends Screen {
         g.fill(x + 218, y + PANEL_H - 48, x + 690, y + PANEL_H - 20, soft);
         g.drawString(font, "FPS: " + (minecraft.getFps()) + "     •     Nightshade  •  Online", x + 232, y + PANEL_H - 39, MUTED);
         g.drawString(font, "Drag header to move  •  ESC to close", x + 710, y + PANEL_H - 39, MUTED);
-        super.render(g, mouseX, mouseY, delta);
     }
 
     private void drawWrapped(GuiGraphics g, String text, int x, int y, int maxWidth, int color) {
