@@ -67,9 +67,9 @@ public final class NightshadeScreen extends Screen {
     protected void init() {
         float availableWidth = Math.max(1, width - 16);
         float availableHeight = Math.max(1, height - 16);
-        // Keep the client visibly windowed: never occupy more than 82% of the game viewport.
-        uiScale = Math.min(1.0f, Math.min((availableWidth * 0.82f) / PANEL_W,
-                                          (availableHeight * 0.82f) / PANEL_H));
+        // Keep the client visibly windowed: never occupy more than 92% of the game viewport.
+        uiScale = Math.min(1.0f, Math.min((availableWidth * 0.92f) / PANEL_W,
+                                          (availableHeight * 0.90f) / PANEL_H));
         panelX = (width - PANEL_W * uiScale) / 2.0f;
         panelY = (height - PANEL_H * uiScale) / 2.0f;
     }
