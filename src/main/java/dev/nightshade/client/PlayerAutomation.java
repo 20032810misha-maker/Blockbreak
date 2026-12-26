@@ -47,7 +47,7 @@ public final class PlayerAutomation {
             && client.hitResult instanceof BlockHitResult hit) {
             BlockState state = client.level.getBlockState(hit.getBlockPos());
             int toolSlot = findBestTool(inventory, state);
-            if (toolSlot >= 0 && toolSlot != inventory.selected) {
+            if (toolSlot >= 0 && toolSlot != inventory.getSelectedSlot()) {
                 beginOverride(inventory, Override.TOOL, toolSlot);
                 return;
             }
