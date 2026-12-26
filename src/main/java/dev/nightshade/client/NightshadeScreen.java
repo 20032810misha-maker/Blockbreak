@@ -302,6 +302,12 @@ public final class NightshadeScreen extends Screen {
                 int w = filter.equals("MOVEMENT") ? 104 : 82;
                 if (inside(mx, my, fx, 122, w, 29)) {
                     category = filter;
+                    for (int moduleIndex = 0; moduleIndex < modules.size(); moduleIndex++) {
+                        if (category.equals("ALL") || modules.get(moduleIndex).category().equals(category)) {
+                            selectedIndex = moduleIndex;
+                            break;
+                        }
+                    }
                     return true;
                 }
                 fx += w + 8;
