@@ -43,10 +43,10 @@ public final class WorldOverlay {
 
     private static void scanNearbyBlocks(Minecraft client) {
         BLOCK_MARKERS.clear();
-        int range = NightshadeConfig.espRange;
+        int range = Math.min(NightshadeConfig.espRange, 16);
         BlockPos origin = client.player.blockPosition();
-        int minY = Math.max(client.level.getMinY(), origin.getY() - Math.min(range, 16));
-        int maxY = Math.min(client.level.getMaxY() - 1, origin.getY() + Math.min(range, 16));
+        int minY = Math.max(client.level.getMinY(), origin.getY() - 8);
+        int maxY = Math.min(client.level.getMaxY() - 1, origin.getY() + 8);
         outer:
         for (int x = origin.getX() - range; x <= origin.getX() + range; x++) {
             for (int z = origin.getZ() - range; z <= origin.getZ() + range; z++) {
