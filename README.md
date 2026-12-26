@@ -23,3 +23,5 @@ The distributable JAR is created in `build/libs/`.
 ## Status
 
 The first milestone focuses on the standalone client shell and UI. Module toggles are currently configuration/UI foundations; individual gameplay modules are implemented and validated in subsequent milestones.
+
+Build workflow: GitHub Actions.
