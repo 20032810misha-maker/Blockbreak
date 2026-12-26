@@ -19,6 +19,7 @@ public final class NightshadeClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         NightshadeConfig.load();
+        WorldOverlay.initialize();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (OPEN_MENU.consumeClick()) {
                 if (client.screen == null) client.setScreen(new NightshadeScreen());
