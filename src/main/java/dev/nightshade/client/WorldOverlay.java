@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -28,9 +28,9 @@ public final class WorldOverlay {
         boolean showTracers = NightshadeConfig.tracers;
         if (!showEsp && !showTracers) return;
 
-        Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
+        Vec3 camera = client.gameRenderer.getMainCamera().position();
         PoseStack.Pose pose = context.matrices().last();
-        VertexConsumer vertices = context.consumers().getBuffer(RenderType.lines());
+        VertexConsumer vertices = context.consumers().getBuffer(RenderTypes.lines());
 
         for (Entity entity : client.level.entitiesForRendering()) {
             if (!(entity instanceof Player) || entity == client.player || !entity.isAlive()) continue;
