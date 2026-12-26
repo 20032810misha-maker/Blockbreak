@@ -169,7 +169,7 @@ public final class NightshadeScreen extends Screen {
         }
 
         Module selected = modules.get(selectedIndex);
-        int sx = 710, sy = 86, sw = 342, sh = 492;
+        int sx = 710, sy = 86, sw = 342, sh = 520;
         g.fill(sx, sy, sx + sw, sy + sh, card);
         outline(g, sx, sy, sw, sh, BORDER);
         g.drawString(font, "MODULE DETAILS", sx + 20, sy + 22, PURPLE);
@@ -289,7 +289,7 @@ public final class NightshadeScreen extends Screen {
             case "ESP" -> "◉";
             case "Tracers" -> "⌁";
             case "Freecam" -> "◎";
-            case "X-Ray" -> "◇";
+            case "X-Ray", "Block ESP" -> "◇";
             case "Flight" -> "➤";
             case "Speed" -> "ϟ";
             case "AutoEat" -> "♡";
