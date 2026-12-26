@@ -1,6 +1,8 @@
 package dev.nightshade.client;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import org.lwjgl.glfw.GLFW;
 import net.minecraft.network.chat.Component;
 public final class ClickGuiScreen extends Screen {
  private final ModuleManager modules; private Module.Category category=Module.Category.RENDER; private final int px=28,py=36,pw=310;
@@ -12,6 +14,6 @@ public final class ClickGuiScreen extends Screen {
   y=py+48;for(Module m:modules.in(category)){int x=px+112;boolean h=mx>=x&&mx<=px+pw-10&&my>=y-5&&my<=y+22;g.fill(x,y-5,px+pw-10,y+22,h?0xFF30223D:0xFF201A28);g.drawString(font,m.name(),x+9,y+3,0xFFE9E1F0,false);g.drawString(font,m.enabled()?"ON":"OFF",px+pw-42,y+3,m.enabled()?0xFFB88BFF:0xFF827889,false);y+=34;}
   g.drawString(font,"RIGHT SHIFT  -  CLOSE",px+12,py+368,0xFF796D83,false);super.render(g,mx,my,delta);
  }
- @Override public boolean mouseClicked(double mx,double my,int button){if(button!=0)return super.mouseClicked(mx,my,button);int y=py+48;for(Module.Category c:Module.Category.values()){if(mx>=px+8&&mx<=px+100&&my>=y-5&&my<=y+12){category=c;return true;}y+=19;}y=py+48;for(Module m:modules.in(category)){if(mx>=px+108&&mx<=px+pw-10&&my>=y-5&&my<=y+22){m.toggle();return true;}y+=34;}return super.mouseClicked(mx,my,button);}
+ @Override public boolean mouseClicked(MouseButtonEvent click, boolean doubled){double mx=click.x(),my=click.y();if(click.button()!=GLFW.GLFW_MOUSE_BUTTON_1)return super.mouseClicked(click,doubled);int y=py+48;for(Module.Category c:Module.Category.values()){if(mx>=px+8&&mx<=px+100&&my>=y-5&&my<=y+12){category=c;return true;}y+=19;}y=py+48;for(Module m:modules.in(category)){if(mx>=px+108&&mx<=px+pw-10&&my>=y-5&&my<=y+22){m.toggle();return true;}y+=34;}return super.mouseClicked(click,doubled);}
  @Override public boolean isPauseScreen(){return false;}
 }
