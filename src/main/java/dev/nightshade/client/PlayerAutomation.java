@@ -82,15 +82,15 @@ public final class PlayerAutomation {
     }
 
     private static void beginOverride(Inventory inventory, Override reason, int slot) {
-        if (activeOverride == Override.NONE) restoreSlot = inventory.selected;
+        if (activeOverride == Override.NONE) restoreSlot = inventory.getSelectedSlot();
         activeOverride = reason;
         activeSlot = slot;
-        inventory.selected = slot;
+        inventory.setSelectedSlot(slot);
     }
 
     private static void endOverride(Inventory inventory) {
-        if (activeSlot >= 0 && inventory.selected == activeSlot && restoreSlot >= 0) {
-            inventory.selected = restoreSlot;
+        if (activeSlot >= 0 && inventory.getSelectedSlot() == activeSlot && restoreSlot >= 0) {
+            inventory.setSelectedSlot(restoreSlot);
         }
         activeOverride = Override.NONE;
         activeSlot = -1;
