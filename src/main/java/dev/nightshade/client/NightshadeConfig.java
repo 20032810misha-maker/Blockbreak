@@ -19,7 +19,7 @@ public final class NightshadeConfig {
     public static boolean flight = false;
     public static boolean speed = false;
     public static boolean autoEat = false;
-    public static boolean autoTool = true;
+    public static boolean autoTool = false;
 
     private NightshadeConfig() {}
 
@@ -36,7 +36,7 @@ public final class NightshadeConfig {
             flight = Boolean.parseBoolean(p.getProperty("flight", "false"));
             speed = Boolean.parseBoolean(p.getProperty("speed", "false"));
             autoEat = Boolean.parseBoolean(p.getProperty("autoEat", "false"));
-            autoTool = Boolean.parseBoolean(p.getProperty("autoTool", "true"));
+            autoTool = Boolean.parseBoolean(p.getProperty("autoTool", "false"));
         } catch (Exception ignored) {
             // Keep safe defaults when the config is malformed.
         }
