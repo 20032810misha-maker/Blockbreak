@@ -77,9 +77,9 @@ public final class NightshadeScreen extends Screen {
         int card = ((int) (alpha * 0.91f) << 24) | 0x00171020;
         int soft = ((int) (alpha * 0.78f) << 24) | 0x0020172A;
 
-        g.pose().pushPose();
-        g.pose().translate(panelX, panelY, 0);
-        g.pose().scale(uiScale, uiScale, 1.0f);
+        g.pose().pushMatrix();
+        g.pose().translate(panelX, panelY);
+        g.pose().scale(uiScale, uiScale);
 
         // Main floating window.
         g.fill(0, 0, PANEL_W, PANEL_H, panel);
@@ -156,7 +156,7 @@ public final class NightshadeScreen extends Screen {
         g.drawString(font, "FPS " + minecraft.getFps() + "   •   NIGHTSHADE", 28, 620, MUTED);
         g.drawString(font, "ESC  ЗАКРИТИ", PANEL_W - 132, 620, MUTED);
 
-        g.pose().popPose();
+        g.pose().popMatrix();
     }
 
     private int enabledCount() {
@@ -260,8 +260,8 @@ public final class NightshadeScreen extends Screen {
         if (click.button() != GLFW.GLFW_MOUSE_BUTTON_1) return super.mouseDragged(click, offsetX, offsetY);
 
         if (dragging) {
-            panelX = click.x() - dragOffsetX;
-            panelY = click.y() - dragOffsetY;
+            panelX = (float) click.x() - dragOffsetX;
+            panelY = (float) click.y() - dragOffsetY;
             clampPosition();
             return true;
         }
