@@ -38,6 +38,7 @@ public final class NightshadeConfig {
     public static int blockEspColor = 0xFF55D6FF;
     public static int tracerColor = 0xFFFF57C8;
     public static int espRange = 32;
+    public static int espFillOpacity = 48;
 
     private NightshadeConfig() {}
 
@@ -72,6 +73,7 @@ public final class NightshadeConfig {
             blockEspColor = integer(p, "blockEspColor", 0xFF55D6FF, 0, 0xFFFFFFFF);
             tracerColor = integer(p, "tracerColor", 0xFFFF57C8, 0, 0xFFFFFFFF);
             espRange = integer(p, "espRange", 32, 8, 64);
+            espFillOpacity = integer(p, "espFillOpacity", 48, 0, 200);
         } catch (Exception ignored) {
             // Keep safe defaults if the user's config is malformed.
         }
@@ -104,6 +106,7 @@ public final class NightshadeConfig {
         p.setProperty("blockEspColor", Integer.toString(blockEspColor));
         p.setProperty("tracerColor", Integer.toString(tracerColor));
         p.setProperty("espRange", Integer.toString(espRange));
+        p.setProperty("espFillOpacity", Integer.toString(espFillOpacity));
         try {
             Files.createDirectories(FILE.getParent());
             try (OutputStream out = Files.newOutputStream(FILE)) {
