@@ -2,26 +2,32 @@
 
 An independent, original client-side utility mod for **Minecraft 1.21.11 (Fabric)**.
 
-Nightshade is being built from scratch. It does not include or depend on Meteor Client.
+Nightshade is built from scratch and has **no Meteor code or runtime dependency**.
 
-## Current foundation
+## Implemented in the current alpha
 
-- Custom, movable, windowed in-game interface (not fullscreen).
-- Adjustable panel transparency, persisted to `config/nightshade.properties`.
-- Right Shift opens and closes the interface; Escape closes it.
-- Original module registry UI and configuration panel.
-- Fabric Loader 0.18.4, Fabric API 0.141.7, Java 21.
+- Custom movable, windowed in-game interface; it does not cover the full screen.
+- Adjustable window opacity, saved to `config/nightshade.properties`.
+- Right Shift opens the menu; Escape closes it.
+- Original ESP boxes for other players and player tracers, rendered through Fabric's 1.21.11 world-render events.
+- AutoEat: selects food from the hotbar and holds use when hunger is low.
+- AutoTool: selects the most effective hotbar tool while mining and restores the previous slot.
+- Persistent settings for implemented modules.
+
+## Planned modules
+
+Freecam, X-Ray, Flight, Speed, and the remaining HUD/configuration features are visible as planned modules but are not active yet.
 
 ## Build
+
+Requires Java 21 and Gradle 9.2.1 or newer.
 
 ```bash
 gradle clean build
 ```
 
-The distributable JAR is created in `build/libs/`.
+The JAR is created in `build/libs/`. GitHub Actions builds and uploads the JAR for every push to `nightshade-client`.
 
-## Status
+## Current version
 
-The first milestone focuses on the standalone client shell and UI. Module toggles are currently configuration/UI foundations; individual gameplay modules are implemented and validated in subsequent milestones.
-
-Build workflow: GitHub Actions.
+`0.1.0-alpha`
