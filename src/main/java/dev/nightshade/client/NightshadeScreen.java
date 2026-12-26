@@ -29,6 +29,8 @@ public final class NightshadeScreen extends Screen {
     private int dragOffsetY;
     private boolean dragging;
     private boolean opacityDragging;
+    private boolean fillOpacityDragging;
+    private boolean rangeDragging;
     private int selectedIndex = 0;
     private String category = "ALL";
     private String page = "MODULES";
@@ -225,14 +227,26 @@ public final class NightshadeScreen extends Screen {
     private void renderSettings(GuiGraphics g, int card) {
         g.drawString(font, "Налаштування інтерфейсу", 202, 88, TEXT);
         g.drawString(font, "Віконний режим та вигляд Nightshade", 202, 110, MUTED);
-        g.fill(202, 142, 1052, 390, card);
-        outline(g, 202, 142, 850, 248, BORDER);
+        g.fill(202, 142, 1052, 520, card);
+        outline(g, 202, 142, 850, 378, BORDER);
         g.drawString(font, "ПРОЗОРІСТЬ ВІКНА", 226, 176, PURPLE);
         g.drawString(font, NightshadeConfig.opacity * 100 / 255 + "%", 980, 176, TEXT);
         drawOpacitySlider(g, 226, 220, 800);
-        g.drawString(font, "Right Shift — відкрити або закрити меню", 226, 278, TEXT);
-        g.drawString(font, "Escape — закрити меню", 226, 306, MUTED);
-        g.drawString(font, "Вікно займає не більше 82% ігрового екрана.", 226, 350, MUTED);
+        g.drawString(font, "ESP FILL OPACITY", 226, 270, PURPLE);
+        g.drawString(font, NightshadeConfig.espFillOpacity * 100 / 255 + "%", 980, 270, TEXT);
+        drawValueSlider(g, 226, 314, 800, NightshadeConfig.espFillOpacity, 0, 200);
+        g.drawString(font, "ESP RANGE", 226, 364, PURPLE);
+        g.drawString(font, NightshadeConfig.espRange + " blocks", 980, 364, TEXT);
+        drawValueSlider(g, 226, 408, 800, NightshadeConfig.espRange, 8, 64);
+        g.drawString(font, "Right Shift — відкрити або закрити меню", 226, 464, TEXT);
+        g.drawString(font, "Escape — закрити меню", 226, 490, MUTED);
+    }
+
+    private void drawValueSlider(GuiGraphics g, int x, int y, int width, int value, int min, int max) {
+        g.fill(x, y, x + width, y + 6, 0xFF3A2A49);
+        int knob = x + (value - min) * width / (max - min);
+        g.fill(x, y, knob, y + 6, PURPLE);
+        g.fill(knob - 5, y - 4, knob + 5, y + 10, TEXT);
     }
 
     private void drawOpacitySlider(GuiGraphics g, int x, int y, int width) {
@@ -391,6 +405,18 @@ public final class NightshadeScreen extends Screen {
                 NightshadeConfig.save();
                 return true;
             }
+            if (inside(mx, my, 220, 296, 812, 36)) {
+                fillOpacityDragging = true;
+                updateFillOpacity(mx, 226, 800);
+                NightshadeConfig.save();
+                return true;
+            }
+            if (inside(mx, my, 220, 390, 812, 36)) {
+                rangeDragging = true;
+                updateRange(mx, 226, 800);
+                NightshadeConfig.save();
+                return true;
+            }
         }
         return super.mouseClicked(click, doubled);
     }
@@ -404,10 +430,11 @@ public final class NightshadeScreen extends Screen {
             clampPosition();
             return true;
         }
-        if (opacityDragging) {
+        if (opacityDragging || fillOpacityDragging || rangeDragging) {
             double mx = (click.x() - panelX) / uiScale;
-            if (page.equals("CONFIG") || page.equals("SETTINGS")) updateOpacity(mx, 226, 800);
-            else updateOpacity(mx, 730, 302);
+            if (opacityDragging) updateOpacity(mx, 226, 800);
+            if (fillOpacityDragging) updateFillOpacity(mx, 226, 800);
+            if (rangeDragging) updateRange(mx, 226, 800);
             NightshadeConfig.save();
             return true;
         }
@@ -418,6 +445,8 @@ public final class NightshadeScreen extends Screen {
     public boolean mouseReleased(MouseButtonEvent click) {
         dragging = false;
         opacityDragging = false;
+        fillOpacityDragging = false;
+        rangeDragging = false;
         return super.mouseReleased(click);
     }
 
@@ -425,6 +454,16 @@ public final class NightshadeScreen extends Screen {
         int[] palette = {0xFFB15CFF, 0xFFFF57C8, 0xFF55D6FF, 0xFF63E6A5, 0xFFFFC857, 0xFFFF6B6B, 0xFFFFFFFF};
         for (int i = 0; i < palette.length; i++) if (palette[i] == current) return palette[(i + 1) % palette.length];
         return palette[0];
+    }
+
+    private void updateFillOpacity(double mouseX, int trackX, int trackW) {
+        NightshadeConfig.espFillOpacity = Math.max(0, Math.min(200,
+            (int) ((mouseX - trackX) / trackW * 200)));
+    }
+
+    private void updateRange(double mouseX, int trackX, int trackW) {
+        NightshadeConfig.espRange = Math.max(8, Math.min(64,
+            8 + (int) ((mouseX - trackX) / trackW * 56)));
     }
 
     private void updateOpacity(double mouseX, int trackX, int trackW) {
