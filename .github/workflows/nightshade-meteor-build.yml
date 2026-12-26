@@ -32,8 +32,6 @@ jobs:
         run: python3 nightshade-client/scripts/brand.py meteor-source
       - name: Build Nightshade
         working-directory: meteor-source
-        env:
-          CI: 'true'
         run: ./gradlew build --no-daemon -Pbuild_number=nightshade-${{ github.run_number }} -Pcommit=${{ github.sha }}
       - name: Upload Nightshade JAR
         uses: actions/upload-artifact@v4
