@@ -1,6 +1,8 @@
 package dev.nightshade.client;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
@@ -167,19 +169,22 @@ public final class NightshadeScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && inside(mouseX, mouseY, x + PANEL_W - 48, y, 48, 58)) {
+    public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
+        if (button == GLFW.GLFW_MOUSE_BUTTON_1 && inside(mouseX, mouseY, x + PANEL_W - 48, y, 48, 58)) {
             onClose();
             return true;
         }
-        if (button == 0 && inside(mouseX, mouseY, x, y, PANEL_W, 58)) {
+        if (button == GLFW.GLFW_MOUSE_BUTTON_1 && inside(mouseX, mouseY, x, y, PANEL_W, 58)) {
             dragging = true;
             dragX = (int) mouseX - x;
             dragY = (int) mouseY - y;
             return true;
         }
         int sx = x + 710, sy = y + 132;
-        if (button == 0 && inside(mouseX, mouseY, sx + 18, sy + 140, 306, 28)) {
+        if (button == GLFW.GLFW_MOUSE_BUTTON_1 && inside(mouseX, mouseY, sx + 18, sy + 140, 306, 28)) {
             opacityDragging = true;
             updateOpacity(mouseX, sx + 18, 306);
             return true;
@@ -187,18 +192,21 @@ public final class NightshadeScreen extends Screen {
         for (int i = 0; i < modules.size(); i++) {
             int cx = x + 218 + (i % 2) * 238;
             int cy = y + 132 + (i / 2) * 102;
-            if (button == 0 && inside(mouseX, mouseY, cx, cy, 224, 88)) {
+            if (button == GLFW.GLFW_MOUSE_BUTTON_1 && inside(mouseX, mouseY, cx, cy, 224, 88)) {
                 Module m = modules.get(i);
                 m.setter().accept(!m.enabled().getAsBoolean());
                 NightshadeConfig.save();
                 return true;
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(MouseButtonEvent click, double offsetX, double offsetY) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        if (click.button() != GLFW.GLFW_MOUSE_BUTTON_1) return super.mouseDragged(click, offsetX, offsetY);
         if (dragging) {
             x = (int) mouseX - this.dragX;
             y = (int) mouseY - this.dragY;
@@ -210,14 +218,14 @@ public final class NightshadeScreen extends Screen {
             NightshadeConfig.save();
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return super.mouseDragged(click, offsetX, offsetY);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent click) {
         dragging = false;
         opacityDragging = false;
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(click);
     }
 
     private void updateOpacity(double mouseX, int trackX, int trackW) {
@@ -234,12 +242,12 @@ public final class NightshadeScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+    public boolean keyPressed(KeyEvent input) {
+        if (input.key() == GLFW.GLFW_KEY_ESCAPE) {
             onClose();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(input);
     }
 
     @Override
