@@ -2,6 +2,7 @@ package dev.nightshade.client;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 import net.minecraft.network.chat.Component;
 
@@ -67,7 +68,7 @@ public final class ClickGuiScreen extends Screen {
    }
    y+=23;
    if(mx>=px+108&&mx<=px+pw-10&&my>=y-4&&my<=y+17){
-    boolean diamond=BlockEspModule.selectedBlocks().contains(net.minecraft.resources.ResourceLocation.parse("minecraft:diamond_ore"));
+    boolean diamond=BlockEspModule.selectedBlocks().contains(Identifier.parse("minecraft:diamond_ore"));
     BlockEspModule.setSelected("minecraft:diamond_ore",!diamond);
     BlockEspModule.setSelected("minecraft:deepslate_diamond_ore",!diamond);
     BlockEspModule.setSelected("minecraft:ancient_debris",!diamond);return true;
