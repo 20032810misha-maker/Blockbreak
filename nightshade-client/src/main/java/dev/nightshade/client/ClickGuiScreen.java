@@ -11,6 +11,8 @@ public final class ClickGuiScreen extends Screen {
  private Module.Category category=Module.Category.RENDER;
  private final int px=28,py=36,pw=310;
  private static final int[] COLORS={0xFFB987FF,0xFF62D8FF,0xFFFF78A8,0xFF8CF0A4};
+ private static final String[] BLOCK_IDS={"minecraft:diamond_ore","minecraft:deepslate_diamond_ore","minecraft:ancient_debris"};
+ private static final String[] BLOCK_LABELS={"Diamond ore","Deepslate diamond","Ancient debris"};
  private static int colorIndex=0;
 
  public ClickGuiScreen(ModuleManager modules){super(Component.literal("Nightshade"));this.modules=modules;}
@@ -20,7 +22,7 @@ public final class ClickGuiScreen extends Screen {
   g.fill(px,py,px+pw,py+34,0xFF21172C);
   g.fill(px,py+34,px+pw,py+390,0xEE100D16);
   g.drawString(font,"NIGHTSHADE",px+12,py+12,0xFFD8B5FF,false);
-  g.drawString(font,"CLIENT / 0.1.0",px+205,py+13,0xFF9C83B5,false);
+  g.drawString(font,"CLIENT / 0.2.0",px+205,py+13,0xFF9C83B5,false);
   int y=py+48;
   for(Module.Category c:Module.Category.values()){
    g.drawString(font,c.name(),px+12,y,c==category?0xFFB77CFF:0xFF8D8297,false);y+=19;
@@ -38,7 +40,11 @@ public final class ClickGuiScreen extends Screen {
    g.drawString(font,"BLOCK ESP SETTINGS",px+112,y,0xFFB987FF,false);y+=21;
    g.drawString(font,"Scan range: "+BlockEspModule.range()+" blocks",px+116,y,0xFFE9E1F0,false);y+=23;
    g.drawString(font,"Highlight color: "+colorName(),px+116,y,COLORS[colorIndex],false);y+=23;
-   g.drawString(font,"Toggle ores: diamond / deepslate / debris",px+116,y,0xFFB9AFC4,false);
+   for(int i=0;i<BLOCK_IDS.length;i++){
+    boolean selected=BlockEspModule.selectedBlocks().contains(Identifier.parse(BLOCK_IDS[i]));
+    g.drawString(font,BLOCK_LABELS[i]+": "+(selected?"ON":"OFF"),px+116,y,selected?0xFFB88BFF:0xFF827889,false);
+    y+=21;
+   }
   }
   g.drawString(font,"RIGHT SHIFT  -  CLOSE",px+12,py+368,0xFF796D83,false);
   super.render(g,mx,my,delta);
@@ -67,11 +73,12 @@ public final class ClickGuiScreen extends Screen {
     colorIndex=(colorIndex+1)%COLORS.length;BlockEspModule.setColor(COLORS[colorIndex]);return true;
    }
    y+=23;
-   if(mx>=px+108&&mx<=px+pw-10&&my>=y-4&&my<=y+17){
-    boolean diamond=BlockEspModule.selectedBlocks().contains(Identifier.parse("minecraft:diamond_ore"));
-    BlockEspModule.setSelected("minecraft:diamond_ore",!diamond);
-    BlockEspModule.setSelected("minecraft:deepslate_diamond_ore",!diamond);
-    BlockEspModule.setSelected("minecraft:ancient_debris",!diamond);return true;
+   for(String id:BLOCK_IDS){
+    if(mx>=px+108&&mx<=px+pw-10&&my>=y-4&&my<=y+17){
+     boolean selected=BlockEspModule.selectedBlocks().contains(Identifier.parse(id));
+     BlockEspModule.setSelected(id,!selected);return true;
+    }
+    y+=21;
    }
   }
   return super.mouseClicked(click,doubled);
