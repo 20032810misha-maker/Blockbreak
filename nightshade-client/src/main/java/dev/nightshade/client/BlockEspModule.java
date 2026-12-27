@@ -29,6 +29,7 @@ public final class BlockEspModule extends Module {
     private static int z;
     private static ArrayList<BlockPos> found = new ArrayList<>();
     private static boolean scanning;
+    private static int idleTicks;
 
     public BlockEspModule() {
         super("Block ESP", "Highlights selected block types through the world", Category.RENDER);
@@ -70,18 +71,24 @@ public final class BlockEspModule extends Module {
             return;
         }
 
-        BlockPos center = mc.player.blockPosition();
-        if (scanLevel != mc.level || scanCenter == null || scanCenter.distManhattan(center) >= 2) {
-            beginScan(mc, center);
-        } else if (!scanning && scanRange != range) {
-            beginScan(mc, center);
-        }
-
         Set<Identifier> selected = selectedBlocks();
         if (selected.isEmpty()) {
             visibleBlocks = List.of();
             scanning = false;
+            idleTicks = 0;
             return;
+        }
+
+        BlockPos center = mc.player.blockPosition();
+        int movementThreshold = Math.max(2, range / 2);
+        if (scanLevel != mc.level || scanCenter == null
+                || scanCenter.distManhattan(center) >= movementThreshold) {
+            beginScan(mc, center);
+        } else if (!scanning && scanRange != range) {
+            beginScan(mc, center);
+        } else if (!scanning && ++idleTicks >= 10) {
+            // Refresh periodically so placed or broken blocks do not leave stale ESP results.
+            beginScan(mc, center);
         }
 
         int checked = 0;
@@ -110,6 +117,7 @@ public final class BlockEspModule extends Module {
         y = minY;
         z = center.getZ() - scanRange;
         found = new ArrayList<>();
+        idleTicks = 0;
         scanning = true;
         visibleBlocks = List.of();
     }
@@ -131,6 +139,7 @@ public final class BlockEspModule extends Module {
         visibleBlocks = List.of();
         found = new ArrayList<>();
         scanning = false;
+        idleTicks = 0;
         scanCenter = null;
     }
 }
