@@ -6,19 +6,29 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Configuration and tick-cached scan results for the block overlay. */
+/** Configuration and incrementally tick-scanned results for the block overlay. */
 public final class BlockEspModule extends Module {
+    private static final int POSITIONS_PER_TICK = 2048;
     private static final Set<Identifier> BLOCKS = ConcurrentHashMap.newKeySet();
     private static volatile List<BlockPos> visibleBlocks = List.of();
     private static volatile int range = 12;
     private static volatile int color = 0xFFB987FF;
-    private static long ticks;
-    private static BlockPos lastCenter;
-    private static Object lastLevel;
+
+    private static Object scanLevel;
+    private static BlockPos scanCenter;
+    private static int scanRange;
+    private static int minY;
+    private static int maxY;
+    private static int x;
+    private static int y;
+    private static int z;
+    private static ArrayList<BlockPos> found = new ArrayList<>();
+    private static boolean scanning;
 
     public BlockEspModule() {
         super("Block ESP", "Highlights selected block types through the world", Category.RENDER);
@@ -28,16 +38,23 @@ public final class BlockEspModule extends Module {
     }
 
     public static Set<Identifier> selectedBlocks() { return Set.copyOf(BLOCKS); }
+
     public static void setSelected(String id, boolean selected) {
         Identifier key = Identifier.parse(id);
         if (selected) BLOCKS.add(key); else BLOCKS.remove(key);
         invalidate();
     }
+
     public static int range() { return range; }
+
     public static void setRange(int value) {
         int next = Math.max(4, Math.min(32, value));
-        if (range != next) { range = next; invalidate(); }
+        if (range != next) {
+            range = next;
+            invalidate();
+        }
     }
+
     public static int color() { return color; }
     public static void setColor(int argb) { color = argb | 0xFF000000; }
     public static List<BlockPos> visibleBlocks() { return visibleBlocks; }
@@ -45,44 +62,75 @@ public final class BlockEspModule extends Module {
     public static void tick(Minecraft mc) {
         if (mc.level == null || mc.player == null) {
             invalidate();
-            lastLevel = null;
+            scanLevel = null;
             return;
         }
-        if (!NightshadeClient.MODULES.find("Block ESP").map(Module::enabled).orElse(false)) return;
+        if (!NightshadeClient.MODULES.find("Block ESP").map(Module::enabled).orElse(false)) {
+            invalidate();
+            return;
+        }
 
         BlockPos center = mc.player.blockPosition();
-        if (lastLevel != mc.level || lastCenter == null || lastCenter.distManhattan(center) >= 2) {
-            invalidate();
+        if (scanLevel != mc.level || scanCenter == null || scanCenter.distManhattan(center) >= 2) {
+            beginScan(mc, center);
+        } else if (!scanning && scanRange != range) {
+            beginScan(mc, center);
         }
-        lastLevel = mc.level;
-        lastCenter = center.immutable();
-        if (++ticks % 10 != 0) return;
 
-        int scanRange = range;
-        int minY = Math.max(mc.level.getMinY(), center.getY() - Math.min(8, scanRange));
-        int maxY = Math.min(mc.level.getMaxY(), center.getY() + Math.min(8, scanRange));
         Set<Identifier> selected = selectedBlocks();
         if (selected.isEmpty()) {
             visibleBlocks = List.of();
+            scanning = false;
             return;
         }
 
-        java.util.ArrayList<BlockPos> found = new java.util.ArrayList<>();
-        for (BlockPos pos : BlockPos.betweenClosed(
-                center.getX() - scanRange, minY, center.getZ() - scanRange,
-                center.getX() + scanRange, maxY, center.getZ() + scanRange)) {
-            if (mc.player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5)
-                    > (double) scanRange * scanRange) continue;
-            BlockState state = mc.level.getBlockState(pos);
-            if (!state.isAir() && selected.contains(BuiltInRegistries.BLOCK.getKey(state.getBlock()))) {
-                found.add(pos.immutable());
+        int checked = 0;
+        while (scanning && checked < POSITIONS_PER_TICK) {
+            BlockPos pos = new BlockPos(x, y, z);
+            if (mc.player.distanceToSqr(x + 0.5, y + 0.5, z + 0.5)
+                    <= (double) scanRange * scanRange) {
+                BlockState state = mc.level.getBlockState(pos);
+                if (!state.isAir()
+                        && selected.contains(BuiltInRegistries.BLOCK.getKey(state.getBlock()))) {
+                    found.add(pos);
+                }
+            }
+            checked++;
+            advance();
+        }
+    }
+
+    private static void beginScan(Minecraft mc, BlockPos center) {
+        scanLevel = mc.level;
+        scanCenter = center.immutable();
+        scanRange = range;
+        minY = Math.max(mc.level.getMinY(), center.getY() - Math.min(8, scanRange));
+        maxY = Math.min(mc.level.getMaxY(), center.getY() + Math.min(8, scanRange));
+        x = center.getX() - scanRange;
+        y = minY;
+        z = center.getZ() - scanRange;
+        found = new ArrayList<>();
+        scanning = true;
+        visibleBlocks = List.of();
+    }
+
+    private static void advance() {
+        if (++x > scanCenter.getX() + scanRange) {
+            x = scanCenter.getX() - scanRange;
+            if (++z > scanCenter.getZ() + scanRange) {
+                z = scanCenter.getZ() - scanRange;
+                if (++y > maxY) {
+                    visibleBlocks = List.copyOf(found);
+                    scanning = false;
+                }
             }
         }
-        visibleBlocks = List.copyOf(found);
     }
 
     private static void invalidate() {
         visibleBlocks = List.of();
-        ticks = 0;
+        found = new ArrayList<>();
+        scanning = false;
+        scanCenter = null;
     }
 }
