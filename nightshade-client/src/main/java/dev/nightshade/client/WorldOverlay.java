@@ -26,7 +26,7 @@ public final class WorldOverlay {
         boolean tracers = NightshadeClient.MODULES.find("Tracers").map(Module::enabled).orElse(false);
         if (!esp && !tracers) return;
 
-        Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 camera = mc.gameRenderer.getMainCamera().position();
         PoseStack.Pose pose = context.matrices().last();
         VertexConsumer out = context.consumers().getBuffer(RenderTypes.lines());
 
