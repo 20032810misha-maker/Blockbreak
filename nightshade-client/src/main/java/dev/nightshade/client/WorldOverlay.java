@@ -7,10 +7,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -47,25 +45,12 @@ public final class WorldOverlay {
             }
         }
 
-        if (blockEsp) renderBlocks(mc, out, pose, camera);
-    }
-
-    private static void renderBlocks(Minecraft mc, VertexConsumer out, PoseStack.Pose pose, Vec3 camera) {
-        int range = BlockEspModule.range();
-        BlockPos origin = mc.player.blockPosition();
-        int minY = Math.max(mc.level.getMinY(), origin.getY() - Math.min(8, range));
-        int maxY = Math.min(mc.level.getMaxY(), origin.getY() + Math.min(8, range));
-        var selected = BlockEspModule.selectedBlocks();
-        int color = BlockEspModule.color();
-
-        for (BlockPos pos : BlockPos.betweenClosed(
-                origin.getX() - range, minY, origin.getZ() - range,
-                origin.getX() + range, maxY, origin.getZ() + range)) {
-            if (mc.player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > (double) range * range) continue;
-            BlockState state = mc.level.getBlockState(pos);
-            if (state.isAir() || !selected.contains(BuiltInRegistries.BLOCK.getKey(state.getBlock()))) continue;
-            AABB box = new AABB(pos).move(-camera.x, -camera.y, -camera.z).inflate(0.002);
-            drawBox(out, pose, box, color);
+        if (blockEsp) {
+            int color = BlockEspModule.color();
+            for (BlockPos pos : BlockEspModule.visibleBlocks()) {
+                AABB box = new AABB(pos).move(-camera.x, -camera.y, -camera.z).inflate(0.002);
+                drawBox(out, pose, box, color);
+            }
         }
     }
 
