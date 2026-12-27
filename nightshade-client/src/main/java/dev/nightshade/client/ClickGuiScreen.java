@@ -4,16 +4,76 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import org.lwjgl.glfw.GLFW;
 import net.minecraft.network.chat.Component;
+
 public final class ClickGuiScreen extends Screen {
- private final ModuleManager modules; private Module.Category category=Module.Category.RENDER; private final int px=28,py=36,pw=310;
+ private final ModuleManager modules;
+ private Module.Category category=Module.Category.RENDER;
+ private final int px=28,py=36,pw=310;
+ private static final int[] COLORS={0xFFB987FF,0xFF62D8FF,0xFFFF78A8,0xFF8CF0A4};
+ private static int colorIndex=0;
+
  public ClickGuiScreen(ModuleManager modules){super(Component.literal("Nightshade"));this.modules=modules;}
+
  @Override public void render(GuiGraphics g,int mx,int my,float delta){
-  g.fill(0,0,width,height,0x99080010);g.fill(px,py,px+pw,py+34,0xFF21172C);g.fill(px,py+34,px+pw,py+390,0xEE100D16);
-  g.drawString(font,"NIGHTSHADE",px+12,py+12,0xFFD8B5FF,false);g.drawString(font,"CLIENT / 0.1.0",px+205,py+13,0xFF9C83B5,false);
-  int y=py+48;for(Module.Category c:Module.Category.values()){g.drawString(font,c.name(),px+12,y,c==category?0xFFB77CFF:0xFF8D8297,false);y+=19;}
-  y=py+48;for(Module m:modules.in(category)){int x=px+112;boolean h=mx>=x&&mx<=px+pw-10&&my>=y-5&&my<=y+22;g.fill(x,y-5,px+pw-10,y+22,h?0xFF30223D:0xFF201A28);g.drawString(font,m.name(),x+9,y+3,0xFFE9E1F0,false);g.drawString(font,m.enabled()?"ON":"OFF",px+pw-42,y+3,m.enabled()?0xFFB88BFF:0xFF827889,false);y+=34;}
-  g.drawString(font,"RIGHT SHIFT  -  CLOSE",px+12,py+368,0xFF796D83,false);super.render(g,mx,my,delta);
+  g.fill(0,0,width,height,0x99080010);
+  g.fill(px,py,px+pw,py+34,0xFF21172C);
+  g.fill(px,py+34,px+pw,py+390,0xEE100D16);
+  g.drawString(font,"NIGHTSHADE",px+12,py+12,0xFFD8B5FF,false);
+  g.drawString(font,"CLIENT / 0.1.0",px+205,py+13,0xFF9C83B5,false);
+  int y=py+48;
+  for(Module.Category c:Module.Category.values()){
+   g.drawString(font,c.name(),px+12,y,c==category?0xFFB77CFF:0xFF8D8297,false);y+=19;
+  }
+  y=py+48;
+  for(Module m:modules.in(category)){
+   int x=px+112;boolean h=mx>=x&&mx<=px+pw-10&&my>=y-5&&my<=y+22;
+   g.fill(x,y-5,px+pw-10,y+22,h?0xFF30223D:0xFF201A28);
+   g.drawString(font,m.name(),x+9,y+3,0xFFE9E1F0,false);
+   g.drawString(font,m.enabled()?"ON":"OFF",px+pw-42,y+3,m.enabled()?0xFFB88BFF:0xFF827889,false);
+   y+=34;
+  }
+  if(category==Module.Category.RENDER){
+   y+=5;
+   g.drawString(font,"BLOCK ESP SETTINGS",px+112,y,0xFFB987FF,false);y+=21;
+   g.drawString(font,"Scan range: "+BlockEspModule.range()+" blocks",px+116,y,0xFFE9E1F0,false);y+=23;
+   g.drawString(font,"Highlight color: "+colorName(),px+116,y,COLORS[colorIndex],false);y+=23;
+   g.drawString(font,"Toggle ores: diamond / deepslate / debris",px+116,y,0xFFB9AFC4,false);
+  }
+  g.drawString(font,"RIGHT SHIFT  -  CLOSE",px+12,py+368,0xFF796D83,false);
+  super.render(g,mx,my,delta);
  }
- @Override public boolean mouseClicked(MouseButtonEvent click, boolean doubled){double mx=click.x(),my=click.y();if(click.button()!=GLFW.GLFW_MOUSE_BUTTON_1)return super.mouseClicked(click,doubled);int y=py+48;for(Module.Category c:Module.Category.values()){if(mx>=px+8&&mx<=px+100&&my>=y-5&&my<=y+12){category=c;return true;}y+=19;}y=py+48;for(Module m:modules.in(category)){if(mx>=px+108&&mx<=px+pw-10&&my>=y-5&&my<=y+22){m.toggle();return true;}y+=34;}return super.mouseClicked(click,doubled);}
+
+ private static String colorName(){return switch(colorIndex){case 1->"Cyan";case 2->"Rose";case 3->"Mint";default->"Violet";};}
+
+ @Override public boolean mouseClicked(MouseButtonEvent click, boolean doubled){
+  double mx=click.x(),my=click.y();
+  if(click.button()!=GLFW.GLFW_MOUSE_BUTTON_1)return super.mouseClicked(click,doubled);
+  int y=py+48;
+  for(Module.Category c:Module.Category.values()){
+   if(mx>=px+8&&mx<=px+100&&my>=y-5&&my<=y+12){category=c;return true;}y+=19;
+  }
+  y=py+48;
+  for(Module m:modules.in(category)){
+   if(mx>=px+108&&mx<=px+pw-10&&my>=y-5&&my<=y+22){m.toggle();return true;}y+=34;
+  }
+  if(category==Module.Category.RENDER){
+   y+=5+21;
+   if(mx>=px+108&&mx<=px+pw-10&&my>=y-4&&my<=y+17){
+    BlockEspModule.setRange(BlockEspModule.range()>=32?8:BlockEspModule.range()+4);return true;
+   }
+   y+=23;
+   if(mx>=px+108&&mx<=px+pw-10&&my>=y-4&&my<=y+17){
+    colorIndex=(colorIndex+1)%COLORS.length;BlockEspModule.setColor(COLORS[colorIndex]);return true;
+   }
+   y+=23;
+   if(mx>=px+108&&mx<=px+pw-10&&my>=y-4&&my<=y+17){
+    boolean diamond=BlockEspModule.selectedBlocks().contains(net.minecraft.resources.ResourceLocation.parse("minecraft:diamond_ore"));
+    BlockEspModule.setSelected("minecraft:diamond_ore",!diamond);
+    BlockEspModule.setSelected("minecraft:deepslate_diamond_ore",!diamond);
+    BlockEspModule.setSelected("minecraft:ancient_debris",!diamond);return true;
+   }
+  }
+  return super.mouseClicked(click,doubled);
+ }
  @Override public boolean isPauseScreen(){return false;}
 }
