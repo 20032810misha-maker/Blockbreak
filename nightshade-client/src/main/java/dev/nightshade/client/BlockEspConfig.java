@@ -25,12 +25,14 @@ final class BlockEspConfig {
         Set<Identifier> blocks = new LinkedHashSet<>();
         int range = 12;
         int color = 0xFFB987FF;
+        boolean hasBlockSetting = false;
 
         if (Files.isRegularFile(file)) {
             try (InputStream input = Files.newInputStream(file)) {
                 properties.load(input);
                 range = parseInt(properties.getProperty("range"), range);
                 color = parseColor(properties.getProperty("color"), color);
+                hasBlockSetting = properties.containsKey("blocks");
                 String configuredBlocks = properties.getProperty("blocks", "");
                 for (String value : configuredBlocks.split(",")) {
                     if (value.isBlank()) continue;
@@ -45,7 +47,7 @@ final class BlockEspConfig {
             }
         }
 
-        if (blocks.isEmpty()) {
+        if (!hasBlockSetting) {
             blocks.add(Identifier.parse("minecraft:diamond_ore"));
             blocks.add(Identifier.parse("minecraft:deepslate_diamond_ore"));
             blocks.add(Identifier.parse("minecraft:ancient_debris"));
