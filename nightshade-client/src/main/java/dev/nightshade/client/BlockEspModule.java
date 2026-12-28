@@ -38,12 +38,23 @@ public final class BlockEspModule extends Module {
         BLOCKS.add(Identifier.parse("minecraft:ancient_debris"));
     }
 
+    static void applyConfig(int configuredRange, int configuredColor, Set<Identifier> blocks) {
+        range = Math.max(4, Math.min(32, configuredRange));
+        color = configuredColor | 0xFF000000;
+        BLOCKS.clear();
+        BLOCKS.addAll(blocks);
+        invalidate();
+    }
+
     public static Set<Identifier> selectedBlocks() { return Set.copyOf(BLOCKS); }
 
     public static void setSelected(String id, boolean selected) {
         Identifier key = Identifier.parse(id);
-        if (selected) BLOCKS.add(key); else BLOCKS.remove(key);
-        invalidate();
+        boolean changed = selected ? BLOCKS.add(key) : BLOCKS.remove(key);
+        if (changed) {
+            invalidate();
+            persistConfig();
+        }
     }
 
     public static int range() { return range; }
@@ -53,12 +64,25 @@ public final class BlockEspModule extends Module {
         if (range != next) {
             range = next;
             invalidate();
+            persistConfig();
         }
     }
 
     public static int color() { return color; }
-    public static void setColor(int argb) { color = argb | 0xFF000000; }
+
+    public static void setColor(int argb) {
+        int next = argb | 0xFF000000;
+        if (color != next) {
+            color = next;
+            persistConfig();
+        }
+    }
+
     public static List<BlockPos> visibleBlocks() { return visibleBlocks; }
+
+    private static void persistConfig() {
+        BlockEspConfig.save(Minecraft.getInstance());
+    }
 
     public static void tick(Minecraft mc) {
         if (mc.level == null || mc.player == null) {
