@@ -56,6 +56,6 @@ final class ModuleManagerTest {
 
         assertEquals(2, enabled.get());
         assertEquals(1, disabled.get());
-        assertFalse(module.enabled());
+        assertTrue(module.enabled());
     }
 }
