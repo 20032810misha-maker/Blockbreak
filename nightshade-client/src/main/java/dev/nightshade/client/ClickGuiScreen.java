@@ -13,7 +13,6 @@ public final class ClickGuiScreen extends Screen {
  private static final int[] COLORS={0xFFB987FF,0xFF62D8FF,0xFFFF78A8,0xFF8CF0A4};
  private static final String[] BLOCK_IDS={"minecraft:diamond_ore","minecraft:deepslate_diamond_ore","minecraft:ancient_debris"};
  private static final String[] BLOCK_LABELS={"Diamond ore","Deepslate diamond","Ancient debris"};
- private static int colorIndex=0;
 
  public ClickGuiScreen(ModuleManager modules){super(Component.literal("Nightshade"));this.modules=modules;}
 
@@ -39,7 +38,7 @@ public final class ClickGuiScreen extends Screen {
    y+=5;
    g.drawString(font,"BLOCK ESP SETTINGS",px+112,y,0xFFB987FF,false);y+=21;
    g.drawString(font,"Scan range: "+BlockEspModule.range()+" blocks",px+116,y,0xFFE9E1F0,false);y+=23;
-   g.drawString(font,"Highlight color: "+colorName(),px+116,y,COLORS[colorIndex],false);y+=23;
+   g.drawString(font,"Highlight color: "+colorName(),px+116,y,BlockEspModule.color(),false);y+=23;
    for(int i=0;i<BLOCK_IDS.length;i++){
     boolean selected=BlockEspModule.selectedBlocks().contains(Identifier.parse(BLOCK_IDS[i]));
     g.drawString(font,BLOCK_LABELS[i]+": "+(selected?"ON":"OFF"),px+116,y,selected?0xFFB88BFF:0xFF827889,false);
@@ -50,7 +49,21 @@ public final class ClickGuiScreen extends Screen {
   super.render(g,mx,my,delta);
  }
 
- private static String colorName(){return switch(colorIndex){case 1->"Cyan";case 2->"Rose";case 3->"Mint";default->"Violet";};}
+ private static int colorIndex(){
+  int current=BlockEspModule.color();
+  for(int i=0;i<COLORS.length;i++)if(COLORS[i]==current)return i;
+  return -1;
+ }
+
+ private static String colorName(){
+  return switch(colorIndex()){
+   case 0 -> "Violet";
+   case 1 -> "Cyan";
+   case 2 -> "Rose";
+   case 3 -> "Mint";
+   default -> "Custom";
+  };
+ }
 
  @Override public boolean mouseClicked(MouseButtonEvent click, boolean doubled){
   double mx=click.x(),my=click.y();
@@ -70,7 +83,8 @@ public final class ClickGuiScreen extends Screen {
    }
    y+=23;
    if(mx>=px+108&&mx<=px+pw-10&&my>=y-4&&my<=y+17){
-    colorIndex=(colorIndex+1)%COLORS.length;BlockEspModule.setColor(COLORS[colorIndex]);return true;
+    int next=(colorIndex()+1)%COLORS.length;
+    BlockEspModule.setColor(COLORS[next]);return true;
    }
    y+=23;
    for(String id:BLOCK_IDS){
