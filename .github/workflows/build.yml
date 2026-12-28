@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - nightshade-client-1.21.11
     tags:
       - 'v*'
   workflow_dispatch:
@@ -26,31 +27,13 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.2.1'
+          gradle-version: '9.2.0'
       - name: Build
-        run: gradle build --no-daemon --stacktrace
-      - name: Verify JAR
-        shell: bash
-        run: |
-          set -euo pipefail
-          JAR="$(find build/libs -maxdepth 1 -type f -name 'blockbreak-*.jar' ! -name '*-sources.jar' | head -n 1)"
-          test -n "$JAR"
-          echo "JAR_PATH=$JAR" >> "$GITHUB_ENV"
-          ls -lh "$JAR"
+        run: gradle build --no-daemon
       - name: Upload JAR artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BlockBreak-MC-1.21.11
-          path: ${{ env.JAR_PATH }}
+          name: nightshade-client-1.21.11
+          path: nightshade-client/build/libs/*.jar
           if-no-files-found: error
-          retention-days: 30
-      - name: Publish GitHub release
-        if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.2.0
-          target_commitish: main
-          name: BlockBreak v1.2.0
-          generate_release_notes: true
-          overwrite_files: true
-          files: ${{ env.JAR_PATH }}
+          retention-days: 90
