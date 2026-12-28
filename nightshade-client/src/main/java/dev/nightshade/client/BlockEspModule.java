@@ -112,7 +112,12 @@ public final class BlockEspModule extends Module {
             beginScan(mc, center);
         } else if (!scanning && ++idleTicks >= 10) {
             // Refresh periodically so placed or broken blocks do not leave stale ESP results.
-            beginScan(mc, center);
+            beginScan(mc, center, false);
+        } else if (!scanning && scanRange != range) {
+            beginScan(mc, center, false);
+        } else if (!scanning && ++idleTicks >= 10) {
+            // Refresh periodically so placed or broken blocks do not leave stale ESP results.
+            beginScan(mc, center, true);
         }
 
         int checked = 0;
@@ -131,7 +136,7 @@ public final class BlockEspModule extends Module {
         }
     }
 
-    private static void beginScan(Minecraft mc, BlockPos center) {
+    private static void beginScan(Minecraft mc, BlockPos center, boolean keepPreviousResults) {
         scanLevel = mc.level;
         scanCenter = center.immutable();
         scanRange = range;
@@ -144,7 +149,9 @@ public final class BlockEspModule extends Module {
         found = new ArrayList<>();
         idleTicks = 0;
         scanning = true;
-        visibleBlocks = List.of();
+        if (!keepPreviousResults) {
+            visibleBlocks = List.of();
+        }
     }
 
     private static void advance() {
