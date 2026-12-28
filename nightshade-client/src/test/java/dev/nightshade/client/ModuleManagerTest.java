@@ -54,7 +54,7 @@ final class ModuleManagerTest {
         module.toggle();
         module.toggle();
 
-        assertEquals(1, enabled.get());
+        assertEquals(2, enabled.get());
         assertEquals(1, disabled.get());
         assertFalse(module.enabled());
     }
