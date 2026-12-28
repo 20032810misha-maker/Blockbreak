@@ -33,7 +33,7 @@ jobs:
       - name: Upload JAR artifact
         uses: actions/upload-artifact@v4
         with:
-          name: nightshade-client-1.21.11
-          path: nightshade-client/build/libs/*.jar
+          name: blockbreak-addon
+          path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 90
