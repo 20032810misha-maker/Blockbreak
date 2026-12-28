@@ -118,7 +118,10 @@ public final class BlockEspModule extends Module {
         int checked = 0;
         while (scanning && checked < POSITIONS_PER_TICK) {
             BlockPos pos = new BlockPos(x, y, z);
-            if (mc.player.distanceToSqr(x + 0.5, y + 0.5, z + 0.5)
+            // Never query an unloaded client chunk: it can produce placeholder states
+            // and waste scan time while the player is moving through new terrain.
+            if (mc.level.hasChunkAt(pos)
+                    && mc.player.distanceToSqr(x + 0.5, y + 0.5, z + 0.5)
                     <= (double) scanRange * scanRange) {
                 BlockState state = mc.level.getBlockState(pos);
                 if (!state.isAir()
