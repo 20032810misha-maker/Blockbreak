@@ -2,18 +2,23 @@ package dev.nightshade.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashSet;
 import java.util.Properties;
 import java.util.Set;
 
 /** Persists Block ESP settings in the user's Minecraft config directory. */
 final class BlockEspConfig {
+    private static final Logger LOGGER = LoggerFactory.getLogger("Nightshade/BlockEspConfig");
     private static final String FILE_NAME = "nightshade-block-esp.properties";
     private static boolean loaded;
 
@@ -38,12 +43,12 @@ final class BlockEspConfig {
                     if (value.isBlank()) continue;
                     try {
                         blocks.add(Identifier.parse(value.trim()));
-                    } catch (RuntimeException ignored) {
-                        // Ignore malformed entries without discarding valid settings.
+                    } catch (RuntimeException exception) {
+                        LOGGER.warn("Ignoring invalid Block ESP block id '{}' in {}", value, file, exception);
                     }
                 }
-            } catch (IOException ignored) {
-                // Keep safe defaults if the configuration cannot be read.
+            } catch (IOException exception) {
+                LOGGER.warn("Could not read Block ESP configuration at {}; using safe defaults", file, exception);
             }
         }
 
@@ -65,13 +70,24 @@ final class BlockEspConfig {
                 .map(Identifier::toString).sorted().reduce((a, b) -> a + "," + b).orElse(""));
 
         Path file = configPath(minecraft);
+        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         try {
             Files.createDirectories(file.getParent());
-            try (OutputStream output = Files.newOutputStream(file)) {
+            try (OutputStream output = Files.newOutputStream(temporary)) {
                 properties.store(output, "Nightshade Client - Block ESP");
             }
-        } catch (IOException ignored) {
-            // A read-only config directory must not crash the client.
+            try {
+                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException exception) {
+                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException exception) {
+            LOGGER.error("Could not save Block ESP configuration to {}", file, exception);
+            try {
+                Files.deleteIfExists(temporary);
+            } catch (IOException cleanupException) {
+                LOGGER.warn("Could not remove temporary Block ESP configuration file {}", temporary, cleanupException);
+            }
         }
     }
 
