@@ -107,16 +107,11 @@ public final class BlockEspModule extends Module {
         int movementThreshold = Math.max(2, range / 2);
         if (scanLevel != mc.level || scanCenter == null
                 || scanCenter.distManhattan(center) >= movementThreshold) {
-            beginScan(mc, center);
-        } else if (!scanning && scanRange != range) {
-            beginScan(mc, center);
-        } else if (!scanning && ++idleTicks >= 10) {
-            // Refresh periodically so placed or broken blocks do not leave stale ESP results.
             beginScan(mc, center, false);
         } else if (!scanning && scanRange != range) {
             beginScan(mc, center, false);
         } else if (!scanning && ++idleTicks >= 10) {
-            // Refresh periodically so placed or broken blocks do not leave stale ESP results.
+            // Keep the last completed snapshot visible while a periodic refresh runs.
             beginScan(mc, center, true);
         }
 
