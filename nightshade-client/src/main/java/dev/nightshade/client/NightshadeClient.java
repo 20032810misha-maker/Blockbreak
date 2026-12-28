@@ -11,6 +11,7 @@ public final class NightshadeClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        BlockEspConfig.load(net.minecraft.client.Minecraft.getInstance());
         KeyMapping key = KeyBindingHelper.registerKeyBinding(
                 new KeyMapping("key.nightshade.open_gui", GLFW.GLFW_KEY_RIGHT_SHIFT, KeyMapping.Category.MISC));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
