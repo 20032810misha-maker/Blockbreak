@@ -135,8 +135,9 @@ public final class BlockEspModule extends Module {
         scanLevel = mc.level;
         scanCenter = center.immutable();
         scanRange = range;
-        minY = Math.max(mc.level.getMinY(), center.getY() - Math.min(8, scanRange));
-        maxY = Math.min(mc.level.getMaxY(), center.getY() + Math.min(8, scanRange));
+        // Scan the full configured radius vertically as well as horizontally.
+        minY = Math.max(mc.level.getMinY(), center.getY() - scanRange);
+        maxY = Math.min(mc.level.getMaxY() - 1, center.getY() + scanRange);
         x = center.getX() - scanRange;
         y = minY;
         z = center.getZ() - scanRange;
