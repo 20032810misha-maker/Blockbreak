@@ -7,11 +7,20 @@ import net.minecraft.world.phys.Vec3;
 public final class FreecamModule extends Module {
     private static FreecamModule instance;
     private Vec3 cameraPosition;
-    private static final double SPEED = 0.55;
+    private static final double[] SPEED_PRESETS = {0.25, 0.55, 1.0, 1.5, 2.0};
+    private static int speedIndex = 1;
 
     public FreecamModule() {
         super("Freecam", "Detach camera from player (WASD, Space, Shift)", Category.MOVEMENT);
         instance = this;
+    }
+
+    public static double speed() {
+        return SPEED_PRESETS[speedIndex];
+    }
+
+    public static void cycleSpeed() {
+        speedIndex = (speedIndex + 1) % SPEED_PRESETS.length;
     }
 
     @Override
@@ -57,8 +66,8 @@ public final class FreecamModule extends Module {
         vertical /= length;
 
         double yaw = Math.toRadians(client.player.getYRot());
-        double dx = (-Math.sin(yaw) * forward + Math.cos(yaw) * strafe) * SPEED;
-        double dz = ( Math.cos(yaw) * forward + Math.sin(yaw) * strafe) * SPEED;
-        instance.cameraPosition = instance.cameraPosition.add(dx, vertical * SPEED, dz);
+        double dx = (-Math.sin(yaw) * forward + Math.cos(yaw) * strafe) * speed();
+        double dz = ( Math.cos(yaw) * forward + Math.sin(yaw) * strafe) * speed();
+        instance.cameraPosition = instance.cameraPosition.add(dx, vertical * speed(), dz);
     }
 }
