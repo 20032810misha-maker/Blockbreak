@@ -44,6 +44,10 @@ public final class ClickGuiScreen extends Screen {
     g.drawString(font,BLOCK_LABELS[i]+": "+(selected?"ON":"OFF"),px+116,y,selected?0xFFB88BFF:0xFF827889,false);
     y+=21;
    }
+  } else if(category==Module.Category.MOVEMENT){
+   y+=5;
+   g.drawString(font,"FREECAM SETTINGS",px+112,y,0xFFB987FF,false);y+=21;
+   g.drawString(font,"Movement speed: "+String.format(java.util.Locale.ROOT,"%.2f",FreecamModule.speed())+" (click)",px+116,y,0xFFE9E1F0,false);
   }
   g.drawString(font,"RIGHT SHIFT  -  CLOSE",px+12,py+368,0xFF796D83,false);
   super.render(g,mx,my,delta);
@@ -93,6 +97,11 @@ public final class ClickGuiScreen extends Screen {
      BlockEspModule.setSelected(id,!selected);return true;
     }
     y+=21;
+   }
+  } else if(category==Module.Category.MOVEMENT){
+   y+=5+21;
+   if(mx>=px+108&&mx<=px+pw-10&&my>=y-4&&my<=y+17){
+    FreecamModule.cycleSpeed();return true;
    }
   }
   return super.mouseClicked(click,doubled);
