@@ -12,14 +12,11 @@ final class ModuleManagerTest {
 
         assertTrue(manager.find("ESP").isPresent());
         assertTrue(manager.find("Block ESP").isPresent());
-        assertTrue(manager.find("Freecam").isPresent());
+        assertTrue(manager.find("Freecam").orElseThrow() instanceof FreecamModule);
         assertTrue(manager.find("Mouse Tweaks").isPresent());
-        assertEquals(Module.Category.RENDER,
-                manager.find("ESP").orElseThrow().category());
-        assertEquals(Module.Category.MOVEMENT,
-                manager.find("Freecam").orElseThrow().category());
-        assertEquals(Module.Category.MISC,
-                manager.find("Mouse Tweaks").orElseThrow().category());
+        assertEquals(Module.Category.RENDER, manager.find("ESP").orElseThrow().category());
+        assertEquals(Module.Category.MOVEMENT, manager.find("Freecam").orElseThrow().category());
+        assertEquals(Module.Category.MISC, manager.find("Mouse Tweaks").orElseThrow().category());
     }
 
     @Test
@@ -36,8 +33,7 @@ final class ModuleManagerTest {
 
         assertTrue(manager.in(Module.Category.RENDER).stream()
                 .allMatch(module -> module.category() == Module.Category.RENDER));
-        assertThrows(UnsupportedOperationException.class,
-                () -> manager.all().clear());
+        assertThrows(UnsupportedOperationException.class, () -> manager.all().clear());
     }
 
     @Test

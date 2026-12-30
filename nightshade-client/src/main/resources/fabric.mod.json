@@ -4,16 +4,13 @@
   "version": "${version}",
   "name": "Nightshade Client",
   "description": "An independent modular Fabric client with a Meteor-inspired click GUI.",
-  "authors": [
-    "Nightshade Team"
-  ],
+  "authors": ["Nightshade Team"],
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
-    "client": [
-      "dev.nightshade.client.NightshadeClient"
-    ]
+    "client": ["dev.nightshade.client.NightshadeClient"]
   },
+  "mixins": ["nightshade.client.mixins.json"],
   "depends": {
     "fabricloader": ">=0.18.1",
     "minecraft": "1.21.11",

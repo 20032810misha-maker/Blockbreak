@@ -11,7 +11,7 @@ public final class ModuleManager {
         register(new Module("Entity ESP", "Highlights mobs and other living entities", Module.Category.RENDER));
         register(new Module("Entity Tracers", "Lines toward mobs and other living entities", Module.Category.RENDER));
         register(new BlockEspModule());
-        register(new Module("Freecam", "Detach camera from player", Module.Category.MOVEMENT));
+        register(new FreecamModule());
         register(new Module("Mouse Tweaks", "Improved inventory mouse interactions", Module.Category.MISC));
     }
 
