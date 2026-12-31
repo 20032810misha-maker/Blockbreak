@@ -67,7 +67,7 @@ public class VioletCompanion extends Module {
 
     @EventHandler
     private void onTick(TickEvent.Post event) {
-        if (mc.player == null || mc.level == null || mc.options == null) return;
+        if (mc.player == null || mc.level == null) return;
 
         if (follow.get() && !sitting.get()) {
             angle += 0.075;
@@ -77,25 +77,27 @@ public class VioletCompanion extends Module {
             double dx = targetX - companionX;
             double dy = targetY - companionY;
             double dz = targetZ - companionZ;
+
             if (dx * dx + dy * dy + dz * dz > 64.0) {
                 companionX = targetX;
                 companionY = targetY;
                 companionZ = targetZ;
             } else {
                 companionX += dx * 0.28;
-            companionY += (targetY - companionY) * 0.28;
-                    companionY += dy * 0.28;
+                companionY += dy * 0.28;
                 companionZ += dz * 0.28;
             }
         }
 
-        for (int i = 0; i < particles.get(); i++) {
-            double phase = angle + i * Math.PI * 2.0 / Math.max(1, particles.get());
+        int particleCount = particles.get();
+        for (int i = 0; i < particleCount; i++) {
+            double phase = angle + i * Math.PI * 2.0 / Math.max(1, particleCount);
             double x = companionX + Math.cos(phase) * 0.12;
             double z = companionZ + Math.sin(phase) * 0.12;
             mc.level.addParticle(ParticleTypes.PORTAL, x, companionY, z,
                 Math.cos(phase) * 0.012, 0.018, Math.sin(phase) * 0.012);
         }
+
         mc.level.addParticle(ParticleTypes.END_ROD, companionX, companionY + 0.08, companionZ,
             0.0, 0.012, 0.0);
     }
