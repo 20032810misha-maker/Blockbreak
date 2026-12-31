@@ -40,7 +40,7 @@ public class VioletCompanion extends Module {
         .defaultValue(1).min(0).max(4).sliderMin(0).sliderMax(4)
         .visible(particlesEnabled::get).build());
 
-    private double companionX, companionY, companionZ, angle, walkPhase;
+    private double companionX, companionY, companionZ, angle, walkPhase, idlePhase;
     private double anchorX, anchorY, anchorZ;
     private double modelYaw;
     private double renderedYaw;
@@ -68,6 +68,9 @@ public class VioletCompanion extends Module {
         companionZ = mc.player.getZ();
         angle = 0;
         walkPhase = 0;
+        idlePhase = 0;
+        renderedYaw = Math.toRadians(mc.player.getYRot());
+        modelYaw = renderedYaw;
     }
 
     @Override
@@ -98,6 +101,9 @@ public class VioletCompanion extends Module {
                 companionZ += dz * 0.28;
             }
             if (dx * dx + dz * dz > 0.0004) walkPhase += 0.22;
+            else idlePhase += 0.055;
+        } else {
+            idlePhase += 0.055;
         }
 
         if (particlesEnabled.get()) {
@@ -119,13 +125,15 @@ public class VioletCompanion extends Module {
         if (mc.player == null || mc.level == null) return;
 
         boolean isSitting = sitting.get();
-        double bob = isSitting ? 0.0 : Math.sin(walkPhase * 2.0) * 0.025;
+        double idleBreath = Math.sin(idlePhase) * 0.012;
+        double bob = isSitting ? idleBreath : Math.sin(walkPhase * 2.0) * 0.025 + idleBreath;
         double x = companionX;
         double y = companionY - 0.55 + bob;
         double z = companionZ;
         double swing = isSitting ? 0.0 : Math.sin(walkPhase) * 0.035;
         double armSwing = isSitting ? 0.0 : Math.sin(walkPhase + Math.PI) * 0.045;
-        double hairSway = Math.sin(walkPhase * 0.7) * 0.012;
+        double hairSway = Math.sin(walkPhase * 0.7 + idlePhase * 0.35) * 0.014;
+        double shoulderSway = isSitting ? Math.sin(idlePhase * 0.65) * 0.008 : Math.sin(idlePhase * 0.65) * 0.004;
         anchorX = x;
         anchorY = y;
         anchorZ = z;
@@ -153,7 +161,7 @@ public class VioletCompanion extends Module {
         part(event, x - 0.025, y + 0.865, z - 0.157, x + 0.025, y + 0.875, z - 0.15, HAIR_GLOW, HAIR_GLOW);
 
         // Sweater torso, sleeves, forearms and hands.
-        part(event, x - 0.19, y + 0.43, z - 0.105, x + 0.19, y + 0.82, z + 0.105, CLOTH, CLOTH_GLOW);
+        part(event, x - 0.19 + shoulderSway, y + 0.43, z - 0.105, x + 0.19 + shoulderSway, y + 0.82, z + 0.105, CLOTH, CLOTH_GLOW);
         part(event, x - 0.29, y + 0.47 + armSwing, z - 0.09, x - 0.17, y + 0.78 + armSwing, z + 0.09, HAIR, CLOTH_GLOW);
         part(event, x + 0.17, y + 0.47 - armSwing, z - 0.09, x + 0.29, y + 0.78 - armSwing, z + 0.09, HAIR, CLOTH_GLOW);
         part(event, x - 0.285, y + 0.31 + armSwing, z - 0.075, x - 0.175, y + 0.49 + armSwing, z + 0.075, HAIR, CLOTH_GLOW);
