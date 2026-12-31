@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - nightshade-client-1.21.11
+      - violet-companion
     tags:
       - 'v*'
   workflow_dispatch:
