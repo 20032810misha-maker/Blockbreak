@@ -11,6 +11,7 @@ public class BlockBreakAddon extends MeteorAddon {
     public void onInitialize() {
         Modules.get().add(new ClickCycle());
         Modules.get().add(new DualHoldCycle());
+        Modules.get().add(new VioletCompanion());
     }
 
     @Override
