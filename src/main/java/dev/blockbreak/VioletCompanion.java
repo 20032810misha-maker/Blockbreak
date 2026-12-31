@@ -51,6 +51,7 @@ public class VioletCompanion extends Module {
     private static final Color SKIN_GLOW = new Color(255, 130, 220, 245);
     private static final Color EYE = new Color(205, 105, 255, 255);
     private static final Color METAL = new Color(190, 170, 215, 255);
+    private static final Color STOCKING = new Color(54, 43, 72, 245);
 
     public VioletCompanion() {
         super(BlockBreakAddon.CATEGORY, "violet-companion",
@@ -120,39 +121,52 @@ public class VioletCompanion extends Module {
         double y = companionY - 0.55 + bob;
         double z = companionZ;
         double swing = sitting.get() ? 0.0 : Math.sin(walkPhase) * 0.035;
+        double hairSway = Math.sin(walkPhase * 0.7) * 0.012;
         anchorX = x;
         anchorY = y;
         anchorZ = z;
 
-        // Hair, face and purple fringe.
-        part(event, x - 0.16, y + 0.78, z - 0.13, x + 0.16, y + 1.12, z + 0.13, HAIR, HAIR_GLOW);
+        // Long rear hair, side locks, face and violet fringe.
+        part(event, x - 0.17, y + 0.73, z + 0.07, x + 0.17, y + 1.12, z + 0.17, HAIR, HAIR_GLOW);
+        part(event, x - 0.16, y + 0.48, z + 0.10, x - 0.09, y + 0.88, z + 0.17, HAIR, HAIR_GLOW);
+        part(event, x + 0.09, y + 0.48, z + 0.10, x + 0.16, y + 0.88, z + 0.17, HAIR, HAIR_GLOW);
         part(event, x - 0.125, y + 0.80, z - 0.145, x + 0.125, y + 1.04, z + 0.145, SKIN, SKIN_GLOW);
-        part(event, x - 0.15, y + 0.93, z - 0.16, x + 0.15, y + 1.13, z - 0.08, HAIR, HAIR_GLOW);
-        part(event, x - 0.115, y + 0.88, z - 0.17, x - 0.065, y + 1.08, z - 0.12, HAIR_GLOW, HAIR_GLOW);
-        part(event, x + 0.065, y + 0.86, z - 0.17, x + 0.115, y + 1.06, z - 0.12, HAIR_GLOW, HAIR_GLOW);
+        part(event, x - 0.16, y + 0.93, z - 0.16, x + 0.16, y + 1.13, z - 0.08, HAIR, HAIR_GLOW);
+        part(event, x - 0.115 + hairSway, y + 0.86, z - 0.17, x - 0.065 + hairSway, y + 1.08, z - 0.12, HAIR_GLOW, HAIR_GLOW);
+        part(event, x + 0.065 - hairSway, y + 0.84, z - 0.17, x + 0.115 - hairSway, y + 1.06, z - 0.12, HAIR_GLOW, HAIR_GLOW);
         part(event, x - 0.075, y + 0.925, z - 0.151, x - 0.035, y + 0.955, z - 0.145, EYE, EYE);
         part(event, x + 0.035, y + 0.925, z - 0.151, x + 0.075, y + 0.955, z - 0.145, EYE, EYE);
         part(event, x - 0.09, y + 0.785, z - 0.16, x + 0.09, y + 0.815, z - 0.145, HAIR, METAL);
         part(event, x - 0.025, y + 0.755, z - 0.17, x + 0.025, y + 0.785, z - 0.155, HAIR_GLOW, METAL);
 
-        // Sweater torso and sleeves.
+        // Sweater, sleeves and layered chest shaping.
         part(event, x - 0.19, y + 0.43, z - 0.105, x + 0.19, y + 0.82, z + 0.105, CLOTH, CLOTH_GLOW);
         part(event, x - 0.29, y + 0.47, z - 0.09, x - 0.17, y + 0.78, z + 0.09, HAIR, CLOTH_GLOW);
         part(event, x + 0.17, y + 0.47, z - 0.09, x + 0.29, y + 0.78, z + 0.09, HAIR, CLOTH_GLOW);
-        part(event, x - 0.035, y + 0.66, z - 0.112, x + 0.035, y + 0.72, z - 0.105, HAIR_GLOW, HAIR_GLOW);
-
-        // Subtle clothed chest shaping: two low-profile sweater panels, not exposed anatomy.
         part(event, x - 0.155, y + 0.62, z - 0.132, x - 0.015, y + 0.755, z - 0.102, CLOTH_GLOW, CLOTH_GLOW);
         part(event, x + 0.015, y + 0.62, z - 0.132, x + 0.155, y + 0.755, z - 0.102, CLOTH_GLOW, CLOTH_GLOW);
+        part(event, x - 0.035, y + 0.66, z - 0.145, x + 0.035, y + 0.72, z - 0.13, HAIR_GLOW, METAL);
 
-        // Wider hip silhouette and rounded rear panels, fully covered by the shorts.
+        // Waist belt and hanging chain accents.
+        part(event, x - 0.18, y + 0.405, z - 0.12, x + 0.18, y + 0.445, z + 0.12, HAIR, METAL);
+        part(event, x - 0.035, y + 0.405, z - 0.132, x + 0.035, y + 0.455, z - 0.12, METAL, METAL);
+        part(event, x + 0.105, y + 0.34, z - 0.14, x + 0.125, y + 0.405, z - 0.125, METAL, METAL);
+        part(event, x + 0.125, y + 0.29, z - 0.14, x + 0.145, y + 0.35, z - 0.125, METAL, METAL);
+
+        // Shorts and wider covered hip silhouette.
         part(event, x - 0.185, y + 0.30, z - 0.105, x + 0.185, y + 0.47, z + 0.115, CLOTH, CLOTH_GLOW);
         part(event, x - 0.17, y + 0.315, z + 0.105, x - 0.015, y + 0.445, z + 0.155, CLOTH_GLOW, CLOTH_GLOW);
         part(event, x + 0.015, y + 0.315, z + 0.105, x + 0.17, y + 0.445, z + 0.155, CLOTH_GLOW, CLOTH_GLOW);
 
-        // Separated legs with a subtle alternating gait.
-        part(event, x - 0.135 - swing, y + 0.04, z - 0.075, x - 0.025 - swing, y + 0.34, z + 0.075, HAIR, CLOTH_GLOW);
-        part(event, x + 0.025 + swing, y + 0.04, z - 0.075, x + 0.135 + swing, y + 0.34, z + 0.075, HAIR, CLOTH_GLOW);
+        // Thigh-high stockings with two violet bands per leg.
+        double leftX = x - 0.135 - swing;
+        double rightX = x + 0.025 + swing;
+        part(event, leftX, y + 0.04, z - 0.075, leftX + 0.11, y + 0.34, z + 0.075, STOCKING, CLOTH_GLOW);
+        part(event, rightX, y + 0.04, z - 0.075, rightX + 0.11, y + 0.34, z + 0.075, STOCKING, CLOTH_GLOW);
+        part(event, leftX - 0.002, y + 0.285, z - 0.078, leftX + 0.112, y + 0.315, z + 0.078, HAIR_GLOW, HAIR_GLOW);
+        part(event, rightX - 0.002, y + 0.285, z - 0.078, rightX + 0.112, y + 0.315, z + 0.078, HAIR_GLOW, HAIR_GLOW);
+        part(event, leftX - 0.002, y + 0.105, z - 0.078, leftX + 0.112, y + 0.13, z + 0.078, CLOTH_GLOW, CLOTH_GLOW);
+        part(event, rightX - 0.002, y + 0.105, z - 0.078, rightX + 0.112, y + 0.13, z + 0.078, CLOTH_GLOW, CLOTH_GLOW);
     }
 
     private void part(Render3DEvent event, double x1, double y1, double z1,
