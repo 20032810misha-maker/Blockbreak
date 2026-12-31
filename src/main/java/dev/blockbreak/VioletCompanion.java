@@ -84,7 +84,7 @@ public class VioletCompanion extends Module {
             } else {
                 companionX += dx * 0.28;
             companionY += (targetY - companionY) * 0.28;
-                companionY += dy * 0.28;
+                    companionY += dy * 0.28;
                 companionZ += dz * 0.28;
             }
         }
