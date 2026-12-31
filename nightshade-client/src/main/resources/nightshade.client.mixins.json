@@ -6,7 +6,8 @@
   "client": [
     "CameraMixin",
     "MouseMixin",
-    "ClientInputMixin"
+    "ClientInputMixin",
+    "ClientInputMixin$KeyboardInputMixin"
   ],
   "injectors": {
     "defaultRequire": 1
