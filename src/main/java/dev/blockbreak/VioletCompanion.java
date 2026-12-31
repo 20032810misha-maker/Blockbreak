@@ -42,6 +42,7 @@ public class VioletCompanion extends Module {
 
     private double companionX, companionY, companionZ, angle, walkPhase;
     private double anchorX, anchorY, anchorZ;
+    private double modelYaw;
 
     private static final Color HAIR = new Color(24, 17, 35, 235);
     private static final Color HAIR_GLOW = new Color(177, 62, 255, 240);
@@ -127,6 +128,7 @@ public class VioletCompanion extends Module {
         anchorX = x;
         anchorY = y;
         anchorZ = z;
+        modelYaw = Math.toRadians(mc.player.getYRot());
 
         // Long rear hair, side locks, face and violet fringe.
         part(event, x - 0.17, y + 0.73, z + 0.07, x + 0.17, y + 1.12, z + 0.17, HAIR, HAIR_GLOW);
@@ -138,6 +140,8 @@ public class VioletCompanion extends Module {
         part(event, x + 0.065 - hairSway, y + 0.84, z - 0.17, x + 0.115 - hairSway, y + 1.06, z - 0.12, HAIR_GLOW, HAIR_GLOW);
         part(event, x - 0.075, y + 0.925, z - 0.151, x - 0.035, y + 0.955, z - 0.145, EYE, EYE);
         part(event, x + 0.035, y + 0.925, z - 0.151, x + 0.075, y + 0.955, z - 0.145, EYE, EYE);
+        part(event, x - 0.105, y + 0.89, z - 0.153, x - 0.085, y + 0.91, z - 0.145, METAL, METAL);
+        part(event, x + 0.085, y + 0.89, z - 0.153, x + 0.105, y + 0.91, z - 0.145, METAL, METAL);
         part(event, x - 0.09, y + 0.785, z - 0.16, x + 0.09, y + 0.815, z - 0.145, HAIR, METAL);
         part(event, x - 0.025, y + 0.755, z - 0.17, x + 0.025, y + 0.785, z - 0.155, HAIR_GLOW, METAL);
 
@@ -186,12 +190,33 @@ public class VioletCompanion extends Module {
     private void part(Render3DEvent event, double x1, double y1, double z1,
                       double x2, double y2, double z2, Color fill, Color outline) {
         double scale = modelScale.get();
-        x1 = anchorX + (x1 - anchorX) * scale;
-        y1 = anchorY + (y1 - anchorY) * scale;
-        z1 = anchorZ + (z1 - anchorZ) * scale;
-        x2 = anchorX + (x2 - anchorX) * scale;
-        y2 = anchorY + (y2 - anchorY) * scale;
-        z2 = anchorZ + (z2 - anchorZ) * scale;
-        event.renderer.box(x1, y1, z1, x2, y2, z2, fill, outline, ShapeMode.Both, 0);
+        double[] xs = {x1, x2};
+        double[] ys = {y1, y2};
+        double[] zs = {z1, z2};
+        double minX = Double.POSITIVE_INFINITY, minY = Double.POSITIVE_INFINITY, minZ = Double.POSITIVE_INFINITY;
+        double maxX = Double.NEGATIVE_INFINITY, maxY = Double.NEGATIVE_INFINITY, maxZ = Double.NEGATIVE_INFINITY;
+        double sin = Math.sin(modelYaw);
+        double cos = Math.cos(modelYaw);
+
+        // Rotate each cuboid around the companion anchor, then rebuild its world-space bounds.
+        for (double px : xs) {
+            for (double py : ys) {
+                for (double pz : zs) {
+                    double localX = (px - anchorX) * scale;
+                    double localY = (py - anchorY) * scale;
+                    double localZ = (pz - anchorZ) * scale;
+                    double worldX = anchorX + localX * cos + localZ * sin;
+                    double worldY = anchorY + localY;
+                    double worldZ = anchorZ - localX * sin + localZ * cos;
+                    minX = Math.min(minX, worldX);
+                    minY = Math.min(minY, worldY);
+                    minZ = Math.min(minZ, worldZ);
+                    maxX = Math.max(maxX, worldX);
+                    maxY = Math.max(maxY, worldY);
+                    maxZ = Math.max(maxZ, worldZ);
+                }
+            }
+        }
+        event.renderer.box(minX, minY, minZ, maxX, maxY, maxZ, fill, outline, ShapeMode.Both, 0);
     }
 }
