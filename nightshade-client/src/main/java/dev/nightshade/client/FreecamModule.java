@@ -21,6 +21,10 @@ public final class FreecamModule extends Module {
         instance = this;
     }
 
+    public static boolean isActive() {
+        return instance != null && instance.enabled();
+    }
+
     public static double speed() {
         return SPEED_PRESETS[speedIndex];
     }
