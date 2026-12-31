@@ -130,20 +130,27 @@ public class VioletCompanion extends Module {
         part(event, x - 0.15, y + 0.93, z - 0.16, x + 0.15, y + 1.13, z - 0.08, HAIR, HAIR_GLOW);
         part(event, x - 0.115, y + 0.88, z - 0.17, x - 0.065, y + 1.08, z - 0.12, HAIR_GLOW, HAIR_GLOW);
         part(event, x + 0.065, y + 0.86, z - 0.17, x + 0.115, y + 1.06, z - 0.12, HAIR_GLOW, HAIR_GLOW);
-        // Eyes, choker and pendant.
         part(event, x - 0.075, y + 0.925, z - 0.151, x - 0.035, y + 0.955, z - 0.145, EYE, EYE);
         part(event, x + 0.035, y + 0.925, z - 0.151, x + 0.075, y + 0.955, z - 0.145, EYE, EYE);
         part(event, x - 0.09, y + 0.785, z - 0.16, x + 0.09, y + 0.815, z - 0.145, HAIR, METAL);
         part(event, x - 0.025, y + 0.755, z - 0.17, x + 0.025, y + 0.785, z - 0.155, HAIR_GLOW, METAL);
 
-        // Oversized black sweater, sleeves and violet heart detail.
+        // Sweater torso and sleeves.
         part(event, x - 0.19, y + 0.43, z - 0.105, x + 0.19, y + 0.82, z + 0.105, CLOTH, CLOTH_GLOW);
         part(event, x - 0.29, y + 0.47, z - 0.09, x - 0.17, y + 0.78, z + 0.09, HAIR, CLOTH_GLOW);
         part(event, x + 0.17, y + 0.47, z - 0.09, x + 0.29, y + 0.78, z + 0.09, HAIR, CLOTH_GLOW);
         part(event, x - 0.035, y + 0.66, z - 0.112, x + 0.035, y + 0.72, z - 0.105, HAIR_GLOW, HAIR_GLOW);
 
-        // Shorts and articulated legs with a subtle alternating gait.
-        part(event, x - 0.16, y + 0.32, z - 0.095, x + 0.16, y + 0.46, z + 0.095, CLOTH, CLOTH_GLOW);
+        // Subtle clothed chest shaping: two low-profile sweater panels, not exposed anatomy.
+        part(event, x - 0.155, y + 0.62, z - 0.132, x - 0.015, y + 0.755, z - 0.102, CLOTH_GLOW, CLOTH_GLOW);
+        part(event, x + 0.015, y + 0.62, z - 0.132, x + 0.155, y + 0.755, z - 0.102, CLOTH_GLOW, CLOTH_GLOW);
+
+        // Wider hip silhouette and rounded rear panels, fully covered by the shorts.
+        part(event, x - 0.185, y + 0.30, z - 0.105, x + 0.185, y + 0.47, z + 0.115, CLOTH, CLOTH_GLOW);
+        part(event, x - 0.17, y + 0.315, z + 0.105, x - 0.015, y + 0.445, z + 0.155, CLOTH_GLOW, CLOTH_GLOW);
+        part(event, x + 0.015, y + 0.315, z + 0.105, x + 0.17, y + 0.445, z + 0.155, CLOTH_GLOW, CLOTH_GLOW);
+
+        // Separated legs with a subtle alternating gait.
         part(event, x - 0.135 - swing, y + 0.04, z - 0.075, x - 0.025 - swing, y + 0.34, z + 0.075, HAIR, CLOTH_GLOW);
         part(event, x + 0.025 + swing, y + 0.04, z - 0.075, x + 0.135 + swing, y + 0.34, z + 0.075, HAIR, CLOTH_GLOW);
     }
