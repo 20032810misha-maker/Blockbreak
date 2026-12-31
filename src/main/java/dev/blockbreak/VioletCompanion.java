@@ -43,6 +43,7 @@ public class VioletCompanion extends Module {
     private double companionX, companionY, companionZ, angle, walkPhase;
     private double anchorX, anchorY, anchorZ;
     private double modelYaw;
+    private double renderedYaw;
 
     private static final Color HAIR = new Color(24, 17, 35, 235);
     private static final Color HAIR_GLOW = new Color(177, 62, 255, 240);
@@ -128,7 +129,10 @@ public class VioletCompanion extends Module {
         anchorX = x;
         anchorY = y;
         anchorZ = z;
-        modelYaw = Math.toRadians(mc.player.getYRot());
+        double targetYaw = Math.toRadians(mc.player.getYRot());
+        double yawDelta = Math.atan2(Math.sin(targetYaw - renderedYaw), Math.cos(targetYaw - renderedYaw));
+        renderedYaw += yawDelta * 0.18;
+        modelYaw = renderedYaw;
 
         // Long rear hair, side locks, face and violet fringe.
         part(event, x - 0.17, y + 0.73, z + 0.07, x + 0.17, y + 1.12, z + 0.17, HAIR, HAIR_GLOW);
@@ -144,6 +148,9 @@ public class VioletCompanion extends Module {
         part(event, x + 0.085, y + 0.89, z - 0.153, x + 0.105, y + 0.91, z - 0.145, METAL, METAL);
         part(event, x - 0.09, y + 0.785, z - 0.16, x + 0.09, y + 0.815, z - 0.145, HAIR, METAL);
         part(event, x - 0.025, y + 0.755, z - 0.17, x + 0.025, y + 0.785, z - 0.155, HAIR_GLOW, METAL);
+        // Small nose and mouth pixels add a readable face at companion scale.
+        part(event, x - 0.012, y + 0.895, z - 0.158, x + 0.012, y + 0.91, z - 0.148, SKIN_GLOW, SKIN_GLOW);
+        part(event, x - 0.025, y + 0.865, z - 0.157, x + 0.025, y + 0.875, z - 0.15, HAIR_GLOW, HAIR_GLOW);
 
         // Sweater torso, sleeves, forearms and hands.
         part(event, x - 0.19, y + 0.43, z - 0.105, x + 0.19, y + 0.82, z + 0.105, CLOTH, CLOTH_GLOW);
