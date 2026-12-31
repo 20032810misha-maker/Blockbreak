@@ -150,21 +150,26 @@ public class VioletCompanion extends Module {
 
         // Long rear hair, side locks, face and violet fringe.
         part(event, x - 0.17 + headTilt, y + 0.73, z + 0.07, x + 0.17 + headTilt, y + 1.12, z + 0.17, HAIR, HAIR_GLOW);
-        part(event, x - 0.16, y + 0.48, z + 0.10, x - 0.09, y + 0.88, z + 0.17, HAIR, HAIR_GLOW);
-        part(event, x + 0.09, y + 0.48, z + 0.10, x + 0.16, y + 0.88, z + 0.17, HAIR, HAIR_GLOW);
+        part(event, x - 0.16 + hairSway * 0.45, y + 0.48, z + 0.10, x - 0.09 + hairSway * 0.45, y + 0.88, z + 0.17, HAIR, HAIR_GLOW);
+        part(event, x + 0.09 - hairSway * 0.45, y + 0.48, z + 0.10, x + 0.16 - hairSway * 0.45, y + 0.88, z + 0.17, HAIR, HAIR_GLOW);
+        // Layered rear locks break up the single-block silhouette.
+        part(event, x - 0.145 + hairSway, y + 0.52, z + 0.145, x - 0.075 + hairSway, y + 0.91, z + 0.205, HAIR, HAIR_GLOW);
+        part(event, x + 0.075 - hairSway, y + 0.52, z + 0.145, x + 0.145 - hairSway, y + 0.91, z + 0.205, HAIR, HAIR_GLOW);
+        part(event, x - 0.13 + hairSway * 0.7, y + 0.50, z + 0.195, x - 0.085 + hairSway * 0.7, y + 0.82, z + 0.235, HAIR_GLOW, HAIR_GLOW);
+        part(event, x + 0.085 - hairSway * 0.7, y + 0.50, z + 0.195, x + 0.13 - hairSway * 0.7, y + 0.82, z + 0.235, HAIR_GLOW, HAIR_GLOW);
         part(event, x - 0.125 + headTilt, y + 0.80, z - 0.145, x + 0.125 + headTilt, y + 1.04, z + 0.145, SKIN, SKIN_GLOW);
         part(event, x - 0.16 + headTilt, y + 0.93, z - 0.16, x + 0.16 + headTilt, y + 1.13, z - 0.08, HAIR, HAIR_GLOW);
         part(event, x - 0.115 + hairSway, y + 0.86, z - 0.17, x - 0.065 + hairSway, y + 1.08, z - 0.12, HAIR_GLOW, HAIR_GLOW);
         part(event, x + 0.065 - hairSway, y + 0.84, z - 0.17, x + 0.115 - hairSway, y + 1.06, z - 0.12, HAIR_GLOW, HAIR_GLOW);
-        part(event, x - 0.075, y + 0.925, z - 0.151, x - 0.035, y + 0.955, z - 0.145, EYE, EYE);
-        part(event, x + 0.035, y + 0.925, z - 0.151, x + 0.075, y + 0.955, z - 0.145, EYE, EYE);
-        part(event, x - 0.105, y + 0.89, z - 0.153, x - 0.085, y + 0.91, z - 0.145, METAL, METAL);
-        part(event, x + 0.085, y + 0.89, z - 0.153, x + 0.105, y + 0.91, z - 0.145, METAL, METAL);
-        part(event, x - 0.09, y + 0.785, z - 0.16, x + 0.09, y + 0.815, z - 0.145, HAIR, METAL);
-        part(event, x - 0.025, y + 0.755, z - 0.17, x + 0.025, y + 0.785, z - 0.155, HAIR_GLOW, METAL);
+        part(event, x - 0.075 + headTilt, y + 0.925, z - 0.151, x - 0.035, y + 0.955, z - 0.145, EYE, EYE);
+        part(event, x + 0.035 + headTilt, y + 0.925, z - 0.151, x + 0.075 + headTilt, y + 0.955, z - 0.145, EYE, EYE);
+        part(event, x - 0.105 + headTilt, y + 0.89, z - 0.153, x - 0.085 + headTilt, y + 0.91, z - 0.145, METAL, METAL);
+        part(event, x + 0.085 + headTilt, y + 0.89, z - 0.153, x + 0.105 + headTilt, y + 0.91, z - 0.145, METAL, METAL);
+        part(event, x - 0.09 + headTilt, y + 0.785, z - 0.16, x + 0.09 + headTilt, y + 0.815, z - 0.145, HAIR, METAL);
+        part(event, x - 0.025 + headTilt, y + 0.755, z - 0.17, x + 0.025 + headTilt, y + 0.785, z - 0.155, HAIR_GLOW, METAL);
         // Small nose and mouth pixels add a readable face at companion scale.
-        part(event, x - 0.012, y + 0.895, z - 0.158, x + 0.012, y + 0.91, z - 0.148, SKIN_GLOW, SKIN_GLOW);
-        part(event, x - 0.025, y + 0.865, z - 0.157, x + 0.025, y + 0.875, z - 0.15, HAIR_GLOW, HAIR_GLOW);
+        part(event, x - 0.012 + headTilt, y + 0.895, z - 0.158, x + 0.012 + headTilt, y + 0.91, z - 0.148, SKIN_GLOW, SKIN_GLOW);
+        part(event, x - 0.025 + headTilt, y + 0.865, z - 0.157, x + 0.025 + headTilt, y + 0.875, z - 0.15, HAIR_GLOW, HAIR_GLOW);
 
         // Sweater torso, sleeves, forearms and hands.
         part(event, x - 0.19 + shoulderSway, y + 0.43, z - 0.105, x + 0.19 + shoulderSway, y + 0.82, z + 0.105, CLOTH, CLOTH_GLOW);
@@ -183,6 +188,8 @@ public class VioletCompanion extends Module {
         part(event, x - 0.035, y + 0.405, z - 0.132, x + 0.035, y + 0.455, z - 0.12, METAL, METAL);
         part(event, x + 0.105, y + 0.34, z - 0.14, x + 0.125, y + 0.405, z - 0.125, METAL, METAL);
         part(event, x + 0.125, y + 0.29, z - 0.14, x + 0.145, y + 0.35, z - 0.125, METAL, METAL);
+        part(event, x + 0.11, y + 0.305, z - 0.148, x + 0.13, y + 0.325, z - 0.135, METAL, METAL);
+        part(event, x - 0.19, y + 0.435, z - 0.115, x + 0.19, y + 0.455, z - 0.105, CLOTH_GLOW, METAL);
 
         // Shorts and covered hips. Sitting pose folds both legs forward.
         if (isSitting) {
