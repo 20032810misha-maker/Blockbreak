@@ -40,7 +40,7 @@ public class VioletCompanion extends Module {
         .defaultValue(1).min(0).max(4).sliderMin(0).sliderMax(4)
         .visible(particlesEnabled::get).build());
 
-    private double companionX, companionY, companionZ, angle, walkPhase, idlePhase;
+    private double companionX, companionY, companionZ, angle, walkPhase, idlePhase, headTurnPhase;
     private double anchorX, anchorY, anchorZ;
     private double modelYaw;
     private double renderedYaw;
@@ -69,6 +69,7 @@ public class VioletCompanion extends Module {
         angle = 0;
         walkPhase = 0;
         idlePhase = 0;
+        headTurnPhase = 0;
         renderedYaw = Math.toRadians(mc.player.getYRot());
         modelYaw = renderedYaw;
     }
@@ -101,9 +102,13 @@ public class VioletCompanion extends Module {
                 companionZ += dz * 0.28;
             }
             if (dx * dx + dz * dz > 0.0004) walkPhase += 0.22;
-            else idlePhase += 0.055;
+            else {
+                idlePhase += 0.055;
+                headTurnPhase += 0.025;
+            }
         } else {
             idlePhase += 0.055;
+            headTurnPhase += 0.025;
         }
 
         if (particlesEnabled.get()) {
@@ -134,6 +139,7 @@ public class VioletCompanion extends Module {
         double armSwing = isSitting ? 0.0 : Math.sin(walkPhase + Math.PI) * 0.045;
         double hairSway = Math.sin(walkPhase * 0.7 + idlePhase * 0.35) * 0.014;
         double shoulderSway = isSitting ? Math.sin(idlePhase * 0.65) * 0.008 : Math.sin(idlePhase * 0.65) * 0.004;
+        double headTilt = Math.sin(headTurnPhase) * 0.008;
         anchorX = x;
         anchorY = y;
         anchorZ = z;
@@ -143,11 +149,11 @@ public class VioletCompanion extends Module {
         modelYaw = renderedYaw;
 
         // Long rear hair, side locks, face and violet fringe.
-        part(event, x - 0.17, y + 0.73, z + 0.07, x + 0.17, y + 1.12, z + 0.17, HAIR, HAIR_GLOW);
+        part(event, x - 0.17 + headTilt, y + 0.73, z + 0.07, x + 0.17 + headTilt, y + 1.12, z + 0.17, HAIR, HAIR_GLOW);
         part(event, x - 0.16, y + 0.48, z + 0.10, x - 0.09, y + 0.88, z + 0.17, HAIR, HAIR_GLOW);
         part(event, x + 0.09, y + 0.48, z + 0.10, x + 0.16, y + 0.88, z + 0.17, HAIR, HAIR_GLOW);
-        part(event, x - 0.125, y + 0.80, z - 0.145, x + 0.125, y + 1.04, z + 0.145, SKIN, SKIN_GLOW);
-        part(event, x - 0.16, y + 0.93, z - 0.16, x + 0.16, y + 1.13, z - 0.08, HAIR, HAIR_GLOW);
+        part(event, x - 0.125 + headTilt, y + 0.80, z - 0.145, x + 0.125 + headTilt, y + 1.04, z + 0.145, SKIN, SKIN_GLOW);
+        part(event, x - 0.16 + headTilt, y + 0.93, z - 0.16, x + 0.16 + headTilt, y + 1.13, z - 0.08, HAIR, HAIR_GLOW);
         part(event, x - 0.115 + hairSway, y + 0.86, z - 0.17, x - 0.065 + hairSway, y + 1.08, z - 0.12, HAIR_GLOW, HAIR_GLOW);
         part(event, x + 0.065 - hairSway, y + 0.84, z - 0.17, x + 0.115 - hairSway, y + 1.06, z - 0.12, HAIR_GLOW, HAIR_GLOW);
         part(event, x - 0.075, y + 0.925, z - 0.151, x - 0.035, y + 0.955, z - 0.145, EYE, EYE);
