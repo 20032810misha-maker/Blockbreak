@@ -11,8 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MouseMixin {
     @Inject(method = "onMove", at = @At("HEAD"), cancellable = true)
     private void nightshade$rotateFreecam(long window, double x, double y, CallbackInfo ci) {
-        if (FreecamModule.captureMouse()) {
-            FreecamModule.handleMouseMove(x, y);
+        if (FreecamModule.handleMouseMove(x, y)) {
             ci.cancel();
         }
     }
