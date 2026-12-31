@@ -2,8 +2,10 @@ package dev.nightshade.client.mixin;
 
 import dev.nightshade.client.FreecamModule;
 import net.minecraft.client.player.ClientInput;
+import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec2;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -11,6 +13,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ClientInput.class)
 public abstract class ClientInputMixin {
+    @Shadow
+    public Input keyPresses;
+
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void nightshade$clearPlayerInput(CallbackInfo ci) {
+        if (FreecamModule.isActive()) {
+            keyPresses = new Input(false, false, false, false, false, false, false);
+        }
+    }
+
     @Inject(method = "getMoveVector", at = @At("HEAD"), cancellable = true)
     private void nightshade$stopPlayerMovement(CallbackInfoReturnable<Vec2> cir) {
         if (FreecamModule.isActive()) {
