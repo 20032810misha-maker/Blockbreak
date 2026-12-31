@@ -165,7 +165,7 @@ public class VioletCompanion extends Module {
         part(event, x - 0.16 + headTilt, y + 0.93, z - 0.16, x + 0.16 + headTilt, y + 1.13, z - 0.08, HAIR, HAIR_GLOW);
         part(event, x - 0.115 + hairSway, y + 0.86, z - 0.17, x - 0.065 + hairSway, y + 1.08, z - 0.12, HAIR_GLOW, HAIR_GLOW);
         part(event, x + 0.065 - hairSway, y + 0.84, z - 0.17, x + 0.115 - hairSway, y + 1.06, z - 0.12, HAIR_GLOW, HAIR_GLOW);
-        part(event, x - 0.075 + headTilt, y + 0.925, z - 0.151, x - 0.035, y + 0.925 + eyeHeight, z - 0.145, EYE, EYE);
+        part(event, x - 0.075 + headTilt, y + 0.925, z - 0.151, x - 0.035 + headTilt, y + 0.925 + eyeHeight, z - 0.145, EYE, EYE);
         part(event, x + 0.035 + headTilt, y + 0.925, z - 0.151, x + 0.075 + headTilt, y + 0.925 + eyeHeight, z - 0.145, EYE, EYE);
         part(event, x - 0.105 + headTilt, y + 0.89, z - 0.153, x - 0.085 + headTilt, y + 0.91, z - 0.145, METAL, METAL);
         part(event, x + 0.085 + headTilt, y + 0.89, z - 0.153, x + 0.105 + headTilt, y + 0.91, z - 0.145, METAL, METAL);
