@@ -62,19 +62,25 @@ public final class FreecamModule extends Module {
         return instance == null ? 0.0f : instance.cameraPitch;
     }
 
-    public static boolean captureMouse() {
-        Minecraft client = Minecraft.getInstance();
-        return instance != null && instance.enabled() && client.screen == null
-                && client.player != null && client.level != null;
-    }
+    /**
+     * Returns true only when the Freecam consumed the mouse movement.
+     * GUI movement is deliberately left to vanilla, while the stored
+     * baseline is reset so closing a screen cannot snap the camera.
+     */
+    public static boolean handleMouseMove(double x, double y) {
+        if (instance == null || !instance.enabled()) return false;
 
-    public static void handleMouseMove(double x, double y) {
-        if (!captureMouse()) return;
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null || client.level == null || client.screen != null) {
+            instance.hasMousePosition = false;
+            return false;
+        }
+
         if (!instance.hasMousePosition) {
             instance.lastMouseX = x;
             instance.lastMouseY = y;
             instance.hasMousePosition = true;
-            return;
+            return true;
         }
 
         double dx = x - instance.lastMouseX;
@@ -85,6 +91,7 @@ public final class FreecamModule extends Module {
         instance.cameraYaw += (float) (dx * MOUSE_SENSITIVITY);
         instance.cameraPitch = (float) Math.max(-89.0, Math.min(89.0,
                 instance.cameraPitch + dy * MOUSE_SENSITIVITY));
+        return true;
     }
 
     public static void tick(Minecraft client) {
