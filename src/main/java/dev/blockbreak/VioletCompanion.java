@@ -26,6 +26,18 @@ public class VioletCompanion extends Module {
     private final Setting<Boolean> particlesEnabled = sg.add(new BoolSetting.Builder()
         .name("particles").description("Draw the violet particle aura.")
         .defaultValue(true).build());
+    private final Setting<Boolean> showModel = sg.add(new BoolSetting.Builder()
+        .name("show-model").description("Render Violet's model.")
+        .defaultValue(true).build());
+    private final Setting<Boolean> avoidBlocks = sg.add(new BoolSetting.Builder()
+        .name("avoid-blocks").description("Choose orbit positions with enough free space.")
+        .defaultValue(true).build());
+    private final Setting<Boolean> autoTeleport = sg.add(new BoolSetting.Builder()
+        .name("auto-teleport").description("Snap Violet back when she gets too far away.")
+        .defaultValue(true).build());
+    private final Setting<Boolean> dance = sg.add(new BoolSetting.Builder()
+        .name("dance").description("Use a playful idle dance instead of the regular idle pose.")
+        .defaultValue(false).build());
     private final Setting<Double> radius = sg.add(new DoubleSetting.Builder()
         .name("orbit-radius").description("Distance from the player.")
         .defaultValue(0.85).min(0.25).max(2.5).sliderMin(0.25).sliderMax(2.5)
@@ -33,6 +45,10 @@ public class VioletCompanion extends Module {
     private final Setting<Double> height = sg.add(new DoubleSetting.Builder()
         .name("height").description("Vertical offset from the player's feet.")
         .defaultValue(0.65).min(0.1).max(2.5).sliderMin(0.1).sliderMax(2.5).build());
+    private final Setting<Double> followSpeed = sg.add(new DoubleSetting.Builder()
+        .name("follow-speed").description("How quickly Violet catches up with the player.")
+        .defaultValue(0.28).min(0.05).max(1.0).sliderMin(0.05).sliderMax(1.0)
+        .visible(follow::get).build());
     private final Setting<Double> modelScale = sg.add(new DoubleSetting.Builder()
         .name("model-scale").description("Scale of Violet's voxel model.")
         .defaultValue(1.0).min(0.5).max(2.0).sliderMin(0.5).sliderMax(2.0).build());
@@ -91,7 +107,7 @@ public class VioletCompanion extends Module {
             double targetY = mc.player.getY() + height.get();
 
             // Probe nearby orbit points and reject positions intersecting solid world geometry.
-            if (!hasRoom(targetX, targetY - 0.55, targetZ)) {
+            if (avoidBlocks.get() && !hasRoom(targetX, targetY - 0.55, targetZ)) {
                 boolean found = false;
                 for (int step = 1; step <= 8; step++) {
                     double probeAngle = angle + step * Math.PI / 4.0;
@@ -114,14 +130,15 @@ public class VioletCompanion extends Module {
             double dy = targetY - companionY;
             double dz = targetZ - companionZ;
 
-            if (dx * dx + dy * dy + dz * dz > 64.0) {
+            if (autoTeleport.get() && dx * dx + dy * dy + dz * dz > 64.0) {
                 companionX = targetX;
                 companionY = targetY;
                 companionZ = targetZ;
             } else {
-                companionX += dx * 0.28;
-                companionY += dy * 0.28;
-                companionZ += dz * 0.28;
+                double speed = followSpeed.get();
+                companionX += dx * speed;
+                companionY += dy * speed;
+                companionZ += dz * speed;
             }
             if (dx * dx + dz * dz > 0.0004) walkPhase += 0.22;
             else {
@@ -154,16 +171,18 @@ public class VioletCompanion extends Module {
 
     @EventHandler
     private void onRender(Render3DEvent event) {
-        if (mc.player == null || mc.level == null) return;
+        if (mc.player == null || mc.level == null || !showModel.get()) return;
 
         boolean isSitting = sitting.get();
         double idleBreath = Math.sin(idlePhase) * 0.012;
-        double bob = isSitting ? idleBreath : Math.sin(walkPhase * 2.0) * 0.025 + idleBreath;
+        double danceBob = dance.get() && !isSitting ? Math.abs(Math.sin(idlePhase * 1.8)) * 0.045 : 0.0;
+        double playerJump = Math.max(0.0, Math.min(0.12, mc.player.getDeltaMovement().y * 0.12));
+        double bob = (isSitting ? idleBreath : Math.sin(walkPhase * 2.0) * 0.025 + idleBreath) + danceBob + playerJump;
         double x = companionX;
         double y = companionY - 0.55 + bob;
         double z = companionZ;
-        double swing = isSitting ? 0.0 : Math.sin(walkPhase) * 0.035;
-        double armSwing = isSitting ? 0.0 : Math.sin(walkPhase + Math.PI) * 0.045;
+        double swing = isSitting ? 0.0 : Math.sin(walkPhase + (dance.get() ? idlePhase * 0.8 : 0.0)) * (dance.get() ? 0.055 : 0.035);
+        double armSwing = isSitting ? 0.0 : Math.sin(walkPhase + Math.PI + (dance.get() ? idlePhase : 0.0)) * (dance.get() ? 0.075 : 0.045);
         double hairSway = Math.sin(walkPhase * 0.7 + idlePhase * 0.35) * 0.014;
         double shoulderSway = isSitting ? Math.sin(idlePhase * 0.65) * 0.008 : Math.sin(idlePhase * 0.65) * 0.004;
         double headTilt = Math.sin(headTurnPhase) * 0.008;
