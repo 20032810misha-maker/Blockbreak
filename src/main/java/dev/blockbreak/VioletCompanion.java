@@ -1,6 +1,7 @@
 package dev.blockbreak;
 
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.AABB;
 import meteordevelopment.meteorclient.events.render.Render3DEvent;
 import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.meteorclient.renderer.ShapeMode;
@@ -88,6 +89,27 @@ public class VioletCompanion extends Module {
             double targetX = mc.player.getX() + Math.cos(angle) * radius.get();
             double targetZ = mc.player.getZ() + Math.sin(angle) * radius.get();
             double targetY = mc.player.getY() + height.get();
+
+            // Probe nearby orbit points and reject positions intersecting solid world geometry.
+            if (!hasRoom(targetX, targetY - 0.55, targetZ)) {
+                boolean found = false;
+                for (int step = 1; step <= 8; step++) {
+                    double probeAngle = angle + step * Math.PI / 4.0;
+                    double probeX = mc.player.getX() + Math.cos(probeAngle) * radius.get();
+                    double probeZ = mc.player.getZ() + Math.sin(probeAngle) * radius.get();
+                    if (hasRoom(probeX, targetY - 0.55, probeZ)) {
+                        targetX = probeX;
+                        targetZ = probeZ;
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    targetX = companionX;
+                    targetZ = companionZ;
+                }
+            }
+
             double dx = targetX - companionX;
             double dy = targetY - companionY;
             double dz = targetZ - companionZ;
@@ -123,6 +145,11 @@ public class VioletCompanion extends Module {
             mc.level.addParticle(ParticleTypes.END_ROD, companionX, companionY + 0.08, companionZ,
                 0.0, 0.012, 0.0);
         }
+    }
+
+    private boolean hasRoom(double x, double feetY, double z) {
+        AABB bounds = new AABB(x - 0.17, feetY, z - 0.17, x + 0.17, feetY + 1.12, z + 0.17);
+        return mc.level.noCollision(bounds);
     }
 
     @EventHandler
