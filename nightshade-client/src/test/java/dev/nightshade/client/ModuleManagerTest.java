@@ -13,7 +13,7 @@ final class ModuleManagerTest {
         assertTrue(manager.find("ESP").isPresent());
         assertTrue(manager.find("Block ESP").isPresent());
         assertTrue(manager.find("Freecam").orElseThrow() instanceof FreecamModule);
-        assertTrue(manager.find("Mouse Tweaks").isPresent());
+        assertTrue(manager.find("Mouse Tweaks").orElseThrow() instanceof MouseTweaksModule);
         assertEquals(Module.Category.RENDER, manager.find("ESP").orElseThrow().category());
         assertEquals(Module.Category.MOVEMENT, manager.find("Freecam").orElseThrow().category());
         assertEquals(Module.Category.MISC, manager.find("Mouse Tweaks").orElseThrow().category());

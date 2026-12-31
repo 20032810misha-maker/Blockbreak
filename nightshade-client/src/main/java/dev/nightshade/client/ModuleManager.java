@@ -1,6 +1,10 @@
 package dev.nightshade.client;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 public final class ModuleManager {
     private final List<Module> modules = new ArrayList<>();
@@ -12,7 +16,7 @@ public final class ModuleManager {
         register(new Module("Entity Tracers", "Lines toward mobs and other living entities", Module.Category.RENDER));
         register(new BlockEspModule());
         register(new FreecamModule());
-        register(new Module("Mouse Tweaks", "Improved inventory mouse interactions", Module.Category.MISC));
+        register(new MouseTweaksModule());
     }
 
     public void register(Module module) {
