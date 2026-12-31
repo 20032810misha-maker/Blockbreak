@@ -122,6 +122,7 @@ public class VioletCompanion extends Module {
         double y = companionY - 0.55 + bob;
         double z = companionZ;
         double swing = isSitting ? 0.0 : Math.sin(walkPhase) * 0.035;
+        double armSwing = isSitting ? 0.0 : Math.sin(walkPhase + Math.PI) * 0.045;
         double hairSway = Math.sin(walkPhase * 0.7) * 0.012;
         anchorX = x;
         anchorY = y;
@@ -142,12 +143,12 @@ public class VioletCompanion extends Module {
 
         // Sweater torso, sleeves, forearms and hands.
         part(event, x - 0.19, y + 0.43, z - 0.105, x + 0.19, y + 0.82, z + 0.105, CLOTH, CLOTH_GLOW);
-        part(event, x - 0.29, y + 0.47, z - 0.09, x - 0.17, y + 0.78, z + 0.09, HAIR, CLOTH_GLOW);
-        part(event, x + 0.17, y + 0.47, z - 0.09, x + 0.29, y + 0.78, z + 0.09, HAIR, CLOTH_GLOW);
-        part(event, x - 0.285, y + 0.31, z - 0.075, x - 0.175, y + 0.49, z + 0.075, HAIR, CLOTH_GLOW);
-        part(event, x + 0.175, y + 0.31, z - 0.075, x + 0.285, y + 0.49, z + 0.075, HAIR, CLOTH_GLOW);
-        part(event, x - 0.285, y + 0.285, z - 0.07, x - 0.175, y + 0.34, z + 0.07, SKIN, SKIN_GLOW);
-        part(event, x + 0.175, y + 0.285, z - 0.07, x + 0.285, y + 0.34, z + 0.07, SKIN, SKIN_GLOW);
+        part(event, x - 0.29, y + 0.47 + armSwing, z - 0.09, x - 0.17, y + 0.78 + armSwing, z + 0.09, HAIR, CLOTH_GLOW);
+        part(event, x + 0.17, y + 0.47 - armSwing, z - 0.09, x + 0.29, y + 0.78 - armSwing, z + 0.09, HAIR, CLOTH_GLOW);
+        part(event, x - 0.285, y + 0.31 + armSwing, z - 0.075, x - 0.175, y + 0.49 + armSwing, z + 0.075, HAIR, CLOTH_GLOW);
+        part(event, x + 0.175, y + 0.31 - armSwing, z - 0.075, x + 0.285, y + 0.49 - armSwing, z + 0.075, HAIR, CLOTH_GLOW);
+        part(event, x - 0.285, y + 0.285 + armSwing, z - 0.07, x - 0.175, y + 0.34 + armSwing, z + 0.07, SKIN, SKIN_GLOW);
+        part(event, x + 0.175, y + 0.285 - armSwing, z - 0.07, x + 0.285, y + 0.34 - armSwing, z + 0.07, SKIN, SKIN_GLOW);
         part(event, x - 0.155, y + 0.62, z - 0.132, x - 0.015, y + 0.755, z - 0.102, CLOTH_GLOW, CLOTH_GLOW);
         part(event, x + 0.015, y + 0.62, z - 0.132, x + 0.155, y + 0.755, z - 0.102, CLOTH_GLOW, CLOTH_GLOW);
         part(event, x - 0.035, y + 0.66, z - 0.145, x + 0.035, y + 0.72, z - 0.13, HAIR_GLOW, METAL);
