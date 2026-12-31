@@ -67,16 +67,26 @@ public class VioletCompanion extends Module {
 
     @EventHandler
     private void onTick(TickEvent.Post event) {
-        if (mc.player == null || mc.level == null || mc.options == null || mc.screen != null) return;
+        if (mc.player == null || mc.level == null || mc.options == null) return;
 
         if (follow.get() && !sitting.get()) {
             angle += 0.075;
             double targetX = mc.player.getX() + Math.cos(angle) * radius.get();
             double targetZ = mc.player.getZ() + Math.sin(angle) * radius.get();
             double targetY = mc.player.getY() + height.get();
-            companionX += (targetX - companionX) * 0.28;
+            double dx = targetX - companionX;
+            double dy = targetY - companionY;
+            double dz = targetZ - companionZ;
+            if (dx * dx + dy * dy + dz * dz > 64.0) {
+                companionX = targetX;
+                companionY = targetY;
+                companionZ = targetZ;
+            } else {
+                companionX += dx * 0.28;
             companionY += (targetY - companionY) * 0.28;
-            companionZ += (targetZ - companionZ) * 0.28;
+                companionY += dy * 0.28;
+                companionZ += dz * 0.28;
+            }
         }
 
         for (int i = 0; i < particles.get(); i++) {
