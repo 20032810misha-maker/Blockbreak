@@ -20,7 +20,7 @@ public class VioletCompanion extends Module {
         .name("follow").description("Keep Violet beside the local player.")
         .defaultValue(true).build());
     private final Setting<Boolean> sitting = sg.add(new BoolSetting.Builder()
-        .name("sit").description("Pause Violet's visual position.")
+        .name("sit").description("Pause Violet's visual position and use a seated pose.")
         .defaultValue(false).build());
     private final Setting<Boolean> particlesEnabled = sg.add(new BoolSetting.Builder()
         .name("particles").description("Draw the violet particle aura.")
@@ -116,11 +116,12 @@ public class VioletCompanion extends Module {
     private void onRender(Render3DEvent event) {
         if (mc.player == null || mc.level == null) return;
 
-        double bob = sitting.get() ? 0.0 : Math.sin(walkPhase * 2.0) * 0.025;
+        boolean isSitting = sitting.get();
+        double bob = isSitting ? 0.0 : Math.sin(walkPhase * 2.0) * 0.025;
         double x = companionX;
         double y = companionY - 0.55 + bob;
         double z = companionZ;
-        double swing = sitting.get() ? 0.0 : Math.sin(walkPhase) * 0.035;
+        double swing = isSitting ? 0.0 : Math.sin(walkPhase) * 0.035;
         double hairSway = Math.sin(walkPhase * 0.7) * 0.012;
         anchorX = x;
         anchorY = y;
@@ -139,10 +140,14 @@ public class VioletCompanion extends Module {
         part(event, x - 0.09, y + 0.785, z - 0.16, x + 0.09, y + 0.815, z - 0.145, HAIR, METAL);
         part(event, x - 0.025, y + 0.755, z - 0.17, x + 0.025, y + 0.785, z - 0.155, HAIR_GLOW, METAL);
 
-        // Sweater, sleeves and layered chest shaping.
+        // Sweater torso, sleeves, forearms and hands.
         part(event, x - 0.19, y + 0.43, z - 0.105, x + 0.19, y + 0.82, z + 0.105, CLOTH, CLOTH_GLOW);
         part(event, x - 0.29, y + 0.47, z - 0.09, x - 0.17, y + 0.78, z + 0.09, HAIR, CLOTH_GLOW);
         part(event, x + 0.17, y + 0.47, z - 0.09, x + 0.29, y + 0.78, z + 0.09, HAIR, CLOTH_GLOW);
+        part(event, x - 0.285, y + 0.31, z - 0.075, x - 0.175, y + 0.49, z + 0.075, HAIR, CLOTH_GLOW);
+        part(event, x + 0.175, y + 0.31, z - 0.075, x + 0.285, y + 0.49, z + 0.075, HAIR, CLOTH_GLOW);
+        part(event, x - 0.285, y + 0.285, z - 0.07, x - 0.175, y + 0.34, z + 0.07, SKIN, SKIN_GLOW);
+        part(event, x + 0.175, y + 0.285, z - 0.07, x + 0.285, y + 0.34, z + 0.07, SKIN, SKIN_GLOW);
         part(event, x - 0.155, y + 0.62, z - 0.132, x - 0.015, y + 0.755, z - 0.102, CLOTH_GLOW, CLOTH_GLOW);
         part(event, x + 0.015, y + 0.62, z - 0.132, x + 0.155, y + 0.755, z - 0.102, CLOTH_GLOW, CLOTH_GLOW);
         part(event, x - 0.035, y + 0.66, z - 0.145, x + 0.035, y + 0.72, z - 0.13, HAIR_GLOW, METAL);
@@ -153,20 +158,28 @@ public class VioletCompanion extends Module {
         part(event, x + 0.105, y + 0.34, z - 0.14, x + 0.125, y + 0.405, z - 0.125, METAL, METAL);
         part(event, x + 0.125, y + 0.29, z - 0.14, x + 0.145, y + 0.35, z - 0.125, METAL, METAL);
 
-        // Shorts and wider covered hip silhouette.
-        part(event, x - 0.185, y + 0.30, z - 0.105, x + 0.185, y + 0.47, z + 0.115, CLOTH, CLOTH_GLOW);
-        part(event, x - 0.17, y + 0.315, z + 0.105, x - 0.015, y + 0.445, z + 0.155, CLOTH_GLOW, CLOTH_GLOW);
-        part(event, x + 0.015, y + 0.315, z + 0.105, x + 0.17, y + 0.445, z + 0.155, CLOTH_GLOW, CLOTH_GLOW);
+        // Shorts and covered hips. Sitting pose folds both legs forward.
+        if (isSitting) {
+            part(event, x - 0.19, y + 0.30, z - 0.10, x + 0.19, y + 0.48, z + 0.13, CLOTH, CLOTH_GLOW);
+            part(event, x - 0.16, y + 0.08, z - 0.02, x - 0.015, y + 0.25, z + 0.27, STOCKING, CLOTH_GLOW);
+            part(event, x + 0.015, y + 0.08, z - 0.02, x + 0.16, y + 0.25, z + 0.27, STOCKING, CLOTH_GLOW);
+            part(event, x - 0.16, y + 0.07, z + 0.23, x - 0.015, y + 0.20, z + 0.36, STOCKING, CLOTH_GLOW);
+            part(event, x + 0.015, y + 0.07, z + 0.23, x + 0.16, y + 0.20, z + 0.36, STOCKING, CLOTH_GLOW);
+        } else {
+            part(event, x - 0.185, y + 0.30, z - 0.105, x + 0.185, y + 0.47, z + 0.115, CLOTH, CLOTH_GLOW);
+            part(event, x - 0.17, y + 0.315, z + 0.105, x - 0.015, y + 0.445, z + 0.155, CLOTH_GLOW, CLOTH_GLOW);
+            part(event, x + 0.015, y + 0.315, z + 0.105, x + 0.17, y + 0.445, z + 0.155, CLOTH_GLOW, CLOTH_GLOW);
 
-        // Thigh-high stockings with two violet bands per leg.
-        double leftX = x - 0.135 - swing;
-        double rightX = x + 0.025 + swing;
-        part(event, leftX, y + 0.04, z - 0.075, leftX + 0.11, y + 0.34, z + 0.075, STOCKING, CLOTH_GLOW);
-        part(event, rightX, y + 0.04, z - 0.075, rightX + 0.11, y + 0.34, z + 0.075, STOCKING, CLOTH_GLOW);
-        part(event, leftX - 0.002, y + 0.285, z - 0.078, leftX + 0.112, y + 0.315, z + 0.078, HAIR_GLOW, HAIR_GLOW);
-        part(event, rightX - 0.002, y + 0.285, z - 0.078, rightX + 0.112, y + 0.315, z + 0.078, HAIR_GLOW, HAIR_GLOW);
-        part(event, leftX - 0.002, y + 0.105, z - 0.078, leftX + 0.112, y + 0.13, z + 0.078, CLOTH_GLOW, CLOTH_GLOW);
-        part(event, rightX - 0.002, y + 0.105, z - 0.078, rightX + 0.112, y + 0.13, z + 0.078, CLOTH_GLOW, CLOTH_GLOW);
+            // Thigh-high stockings with violet bands.
+            double leftX = x - 0.135 - swing;
+            double rightX = x + 0.025 + swing;
+            part(event, leftX, y + 0.04, z - 0.075, leftX + 0.11, y + 0.34, z + 0.075, STOCKING, CLOTH_GLOW);
+            part(event, rightX, y + 0.04, z - 0.075, rightX + 0.11, y + 0.34, z + 0.075, STOCKING, CLOTH_GLOW);
+            part(event, leftX - 0.002, y + 0.285, z - 0.078, leftX + 0.112, y + 0.315, z + 0.078, HAIR_GLOW, HAIR_GLOW);
+            part(event, rightX - 0.002, y + 0.285, z - 0.078, rightX + 0.112, y + 0.315, z + 0.078, HAIR_GLOW, HAIR_GLOW);
+            part(event, leftX - 0.002, y + 0.105, z - 0.078, leftX + 0.112, y + 0.13, z + 0.078, CLOTH_GLOW, CLOTH_GLOW);
+            part(event, rightX - 0.002, y + 0.105, z - 0.078, rightX + 0.112, y + 0.13, z + 0.078, CLOTH_GLOW, CLOTH_GLOW);
+        }
     }
 
     private void part(Render3DEvent event, double x1, double y1, double z1,
